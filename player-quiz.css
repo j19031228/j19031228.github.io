@@ -1,0 +1,69 @@
+/* 视频断点题目：右侧面板 / 覆盖两种位置 + 进度条断点标记 */
+.player{position:relative;background:#000;border-radius:10px;overflow:hidden;margin-bottom:16px}
+.pstage{position:relative;display:block;background:#000}
+.pvideo{display:block;background:#000}
+.pvideo video{width:100%;display:block;max-height:68vh;object-fit:contain;background:#000}
+
+/* 题目面板：绝对定位在视频右侧，不挤压视频 */
+.qpanel{position:absolute;top:0;right:0;bottom:52px;width:420px;max-width:46%;background:#fff;
+  border-left:1px solid rgba(220,220,235,.9);border-bottom-left-radius:10px;overflow:auto;padding:16px 18px;z-index:10;transition:width .18s ease;
+  background:rgba(255,255,255,var(--qp-alpha,.9));-webkit-backdrop-filter:blur(3px) saturate(1.05);backdrop-filter:blur(3px) saturate(1.05)}
+.qpanel.hidden{display:none}
+.player.qpos-side .qpanel{box-shadow:-16px 0 30px rgba(0,0,0,.18)}
+.player.qpos-over .qpanel{box-shadow:-16px 0 34px rgba(0,0,0,.3)}
+.qpanel.collapsed{top:0;bottom:0;width:44px;max-width:44px;padding:0;overflow:hidden;cursor:pointer;
+  background:rgba(255,255,255,.94);border-bottom-left-radius:0;box-shadow:-6px 0 16px rgba(0,0,0,.18);
+  display:flex;align-items:center;justify-content:center}
+.qpanel.collapsed > *{display:none}
+.qpanel.collapsed::after{content:'题 目 ▸';writing-mode:vertical-rl;display:block;margin:0;color:#6C6DBA;
+  font-size:13px;letter-spacing:4px;font-weight:600}
+.qpanel.collapsed:hover{background:#fff}
+@media(max-width:900px){
+  .qpanel{width:88%;max-width:88%}
+  .qpanel.collapsed{width:40px;max-width:40px}
+  .pvideo video{max-height:44vh}
+}
+
+.qhdr{display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:12px;color:#6B6B80;flex-wrap:wrap;line-height:1.5}
+.qhdr b{font-size:13px;color:#3A3A48}
+.qhdr span{flex:1 1 120px;min-width:0}
+.qfold{flex:0 0 auto;margin-left:auto;border:1px solid #E6E6EF;background:#fff;border-radius:9999px;padding:3px 10px;font-size:12px;color:#6B6B80;cursor:pointer}
+.qfold:hover{border-color:#C9C9DE;color:#4A4B8F}
+
+.qalpha-wrap{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#8A8AA0;flex:0 0 auto}
+.qalpha{width:72px;height:14px;accent-color:#7A7BDA;cursor:pointer}
+
+/* 控制条（自建，断点直接画在进度条上） */
+.pctl{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#101014}
+.pctl-btn{border:0;background:transparent;color:#d8d8e0;font-size:14px;line-height:1;padding:6px 8px;border-radius:8px;cursor:pointer}
+.pctl-btn:hover{background:rgba(255,255,255,.12);color:#fff}
+.pctl-time{color:#9a9aa6;font-size:12px;font-variant-numeric:tabular-nums;min-width:38px;text-align:center}
+.ptrack{position:relative;flex:1 1 auto;height:6px;margin:0 4px;background:#3a3a44;border-radius:9999px;cursor:pointer}
+.ptrack:hover{height:8px}
+.pfill{position:absolute;left:0;top:0;bottom:0;background:#7A7BDA;border-radius:9999px;pointer-events:none}
+.pmarks{position:absolute;inset:0}
+.pmark{position:absolute;top:-5px;width:4px;height:16px;margin-left:-2px;border-radius:2px;background:#8b8b97;cursor:pointer;
+  transition:transform .12s,background .12s}
+.pmark.hasq{background:#F2B23A}
+.pmark.hasq.done{background:#39A76B}
+.pmark:hover{transform:scaleY(1.3)}
+
+/* 放大（容器全屏，题目面板保留） */
+.player.is-big{background:#000;border-radius:0;display:flex;flex-direction:column;height:100vh;width:100vw;margin:0}
+.player.is-big .pstage{flex:1 1 auto;min-height:0;display:flex}
+.player.is-big .pvideo{flex:1 1 auto;min-width:0;display:flex}
+.player.is-big .pvideo video{max-height:none;height:100%;width:100%;object-fit:contain}
+.player.is-big .qpanel{position:static;flex:0 0 420px;max-width:42%;height:100%;border-radius:0;overflow:auto}
+.player.is-big .qpanel.collapsed{flex-basis:44px;max-width:44px}
+.player.is-big .pctl,.player.is-big .pinfo{flex:0 0 auto}
+.qpos-toggle{border:1px solid rgba(255,255,255,.16);background:transparent;color:rgba(255,255,255,.72);
+  font-size:12px;line-height:1;padding:6px 11px;border-radius:9999px;cursor:pointer;white-space:nowrap}
+.qpos-toggle:hover{background:rgba(255,255,255,.1);color:#fff}
+.pinfo{background:#101014;color:rgba(255,255,255,.5);font-size:12px;padding:0 12px 10px}
+
+/* 倍速控件低调化 */
+.speed-ctl{opacity:.4;transition:opacity .2s ease}
+.speed-ctl:hover,.speed-ctl:focus-within{opacity:1}
+
+.player.is-big{position:fixed;inset:0;z-index:9999}
+body.cinema-lock{overflow:hidden}

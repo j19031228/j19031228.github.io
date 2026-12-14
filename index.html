@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>雅思学习 · 本地镜像</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%237A7BDA'/%3E%3Ctext x='32' y='46' font-size='38' font-family='PingFang SC,Microsoft YaHei,sans-serif' font-weight='700' text-anchor='middle' fill='%23ffffff'%3E%E9%9B%85%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%237A7BDA'/%3E%3Ctext x='32' y='46' font-size='38' font-family='PingFang SC,Microsoft YaHei,sans-serif' font-weight='700' text-anchor='middle' fill='%23ffffff'%3E%E9%9B%85%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css?v=21">
+<link rel="stylesheet" href="player-quiz.css?v=10">
+<link rel="stylesheet" href="course-outline.css?v=99">
+<link rel="stylesheet" href="study.css?v=10">
+<link rel="stylesheet" href="corpus.css?v=1">
+<link rel="stylesheet" href="image-lightbox.css?v=1">
+<link rel="stylesheet" href="drill.css?v=3">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand"><span class="logo">雅</span>雅思学习</div>
+  <nav class="topnav">
+    <a href="#/today" data-view="today" class="on">今日学习</a>
+    <a href="#/outline" data-view="outline">课程大纲</a>
+    <a href="#/exams" data-view="exams">剑雅真题</a>
+    <a href="#/records" data-view="records">学习记录</a>
+  </nav>
+  <div class="topright"></div>
+</header>
+
+<main id="app"></main>
+<footer class="foot">雅思学习 · 个人学习记录</footer>
+
+<script src="image-lightbox.js?v=1"></script>
+<script src="study.js?v=16"></script>
+<script src="site-views.js?v=11"></script>
+<script src="course-player.js?v=19"></script>
+<script src="course-interactions.js?v=3"></script>
+<script src="corpus.js?v=3"></script>
+<script src="loader.js?v=1"></script>
+<script>
+window.BCZ_COVERS = {};
+fetch('data/covers.json?' + Date.now()).then(r => r.ok ? r.json() : null).then(m => { if (m) window.BCZ_COVERS = m; }).catch(() => {});
+</script>
+<script src="drill.js?v=3"></script>
+<script>
+window.BCZ_SYNC = {
+  url: 'https://ptxnxoejirmxrynciqib.supabase.co',
+  key: 'sb_publishable_cjM9XT49Z2nSebH2_lkg_Q_jQlfcUKb',
+  table: 'bcz_kv',
+  owner: 'j19031228'
+};
+</script>
+<script src="sync.js?v=2"></script>
+<script>window.BCZ_USE_CDN = /github\.io$|pages\.dev$|vercel\.app$|netlify\.app$/.test(location.hostname) || /[?&]cdn=1/.test(location.search);</script>
+<script src="app.js?v=15"></script>
+<script src="speed.js?v=1"></script>
+</body>
+</html>
