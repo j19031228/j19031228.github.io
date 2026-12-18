@@ -594,14 +594,17 @@
       const card = mk('div', 'card-face');
       const front = dir === 'en2cn' ? w.title : meaning(w);
       const back = dir === 'en2cn' ? meaning(w) : `${w.title}`;
-      card.appendChild(mk('div', 'card-word', front));
-      if (dir === 'en2cn') { const ph = mk('div', 'card-phonetic', w.phonetic || ''); card.appendChild(ph); }
+      const topEl = mk('div', 'card-top'); topEl.title = '点击播放发音';
+      topEl.appendChild(mk('div', 'card-word', front));
+      if (dir === 'en2cn') { const ph = mk('div', 'card-phonetic', w.phonetic || ''); topEl.appendChild(ph); }
+      topEl.onclick = (e) => { e.stopPropagation(); audioFor(w, true); };
+      card.appendChild(topEl);
       if (revealed) { card.appendChild(mk('div', 'card-answer', back)); }
-      else card.appendChild(mk('div', 'card-hint', '点卡片看答案'));
+      else card.appendChild(mk('div', 'card-hint', '点下方看答案'));
       box.appendChild(card);
       const speaker = button('corpus-word-play', '', () => audioFor(w, true), `播放 ${w.title} 的发音`); speaker.appendChild(icon('play'));
       box.appendChild(speaker);
-      card.onclick = () => { if (!revealed) { revealed = true; render(); if (dir === 'cn2en') audioFor(w, true); } };
+      card.onclick = () => { revealed = !revealed; render(); if (revealed && dir === 'cn2en') audioFor(w, true); };
 
       const mark = (ok) => {
         if (marked) return;
@@ -614,7 +617,7 @@
         old.lastOk = ok; old.lastAt = Date.now(); old.lastDay = dayKey(new Date());
         db.words[key] = old; save();
         idx++; revealed = false; marked = false; render();
-        if (dir === 'en2cn' && idx < pool.length) { try { audioFor(pool[idx], true); } catch (e) {} }
+        if (idx < pool.length) { try { audioFor(pool[idx], true); } catch (e) {} }
       };
       if (!revealed) {
         actions.appendChild(button('corpus-btn danger', '不认识', () => { revealed = true; render(); }));
