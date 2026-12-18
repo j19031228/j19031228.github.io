@@ -29,6 +29,11 @@
 
   function attach(media) {
     if (media.dataset.spd) return;
+    // 听写（语料）页面的单词发音不需要倍速控件
+    if (document.body.classList.contains('corpus-study-mode') || media.closest('.corpus-play-large')) {
+      media.dataset.spd = 'skip';
+      return;
+    }
     media.dataset.spd = '1';
     media.playbackRate = cur;
     media.addEventListener('loadedmetadata', function () { media.playbackRate = cur; });
