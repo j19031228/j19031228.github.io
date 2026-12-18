@@ -31,7 +31,7 @@
 .qfold:hover{border-color:#C9C9DE;color:#4A4B8F}
 
 .qalpha-wrap{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#8A8AA0;flex:0 0 auto}
-.qalpha{width:72px;height:14px;accent-color:#7A7BDA;cursor:pointer}
+.qalpha{width:72px;height:14px;accent-color:var(--brand);cursor:pointer}
 
 /* 控制条（自建，断点直接画在进度条上） */
 .pctl{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#101014}
@@ -40,7 +40,7 @@
 .pctl-time{color:#9a9aa6;font-size:12px;font-variant-numeric:tabular-nums;min-width:38px;text-align:center}
 .ptrack{position:relative;flex:1 1 auto;height:6px;margin:0 4px;background:#3a3a44;border-radius:9999px;cursor:pointer}
 .ptrack:hover{height:8px}
-.pfill{position:absolute;left:0;top:0;bottom:0;background:#7A7BDA;border-radius:9999px;pointer-events:none}
+.pfill{position:absolute;left:0;top:0;bottom:0;background:var(--brand);border-radius:9999px;pointer-events:none}
 .pmarks{position:absolute;inset:0}
 .pmark{position:absolute;top:-5px;width:4px;height:16px;margin-left:-2px;border-radius:2px;background:#8b8b97;cursor:pointer;
   transition:transform .12s,background .12s}

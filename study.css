@@ -9,7 +9,7 @@ body.study-mode>.topbar,body.study-mode>.foot{display:none}
 .study-head-spacer{flex:1}
 .study-timer{display:flex;align-items:center;gap:10px;font-variant-numeric:tabular-nums;background:#f5f5f5;border-radius:999px;padding:7px 14px;font-size:14px;min-width:116px;justify-content:center}
 .study-icon-btn{height:36px;min-width:36px;display:grid;place-items:center;color:#666;border-radius:6px;font-size:13px}
-.study-icon-btn:hover,.study-icon-btn:focus-visible{background:#f2f0ff;color:var(--study-brand)}
+.study-icon-btn:hover,.study-icon-btn:focus-visible{background:var(--brand-l);color:var(--study-brand)}
 .study-submit{height:36px;padding:0 26px;border-radius:999px;background:#333;color:#fff;font-size:14px}
 .study-submit:hover{background:#111}
 .study-main{flex:1;min-height:0;padding:12px 80px 0;overflow:hidden}
@@ -37,7 +37,7 @@ body.study-mode>.topbar,body.study-mode>.foot{display:none}
 .reading-choice{display:flex;flex-direction:column;gap:12px}
 .reading-option{width:100%;min-height:50px;border:1px solid var(--line);border-radius:5px;background:#fff;padding:12px 16px;text-align:left;color:#444;font-size:15px;transition:border-color .15s,background .15s}
 .reading-option:hover{border-color:var(--study-brand)}
-.reading-option.selected{background:#f2f0ff;border-color:var(--study-brand);color:#5c58b8}
+.reading-option.selected{background:var(--brand-l);border-color:var(--study-brand);color:var(--brand-d)}
 .reading-option.correct{background:#eaf9f1;border-color:#43c486}
 .reading-option.wrong{background:#fdebed;border-color:#d83b4b}
 .reading-input{width:160px;max-width:42%;height:32px;margin:0 6px;padding:4px 10px;border:1px solid #ccc;border-radius:4px;outline:none;font:inherit;font-size:14px;color:#333;vertical-align:middle}
@@ -62,7 +62,7 @@ body.study-mode>.topbar,body.study-mode>.foot{display:none}
 .study-foot-spacer{flex:1}
 .passage-nav{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
 .passage-nav button{width:38px;height:30px;color:#555;background:#fff}
-.passage-nav button:hover:not(:disabled){background:#f2f0ff;color:var(--study-brand)}
+.passage-nav button:hover:not(:disabled){background:var(--brand-l);color:var(--study-brand)}
 .passage-nav button:disabled{color:#ccc;cursor:not-allowed}
 .selection-tools{position:fixed;z-index:80;display:flex;gap:12px;background:#333;color:#fff;padding:10px 14px;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
 .selection-tools button{color:#fff;font-size:14px;padding:4px 8px;min-height:32px}
@@ -141,7 +141,7 @@ body.study-mode>.topbar,body.study-mode>.foot{display:none}
 .study-questions tr>td:first-child,.reading-questions tr>td:first-child,.course-components tr>td:first-child{width:26%}
 .study-questions table caption,.reading-article table caption{font-weight:600;text-align:left;padding-bottom:8px;color:#222}
 .reading-input{border:0!important;border-bottom:1px solid #333!important;border-radius:0!important;background:transparent!important;width:120px!important;padding:0 4px!important;font-size:15px!important;text-align:center}
-.reading-input:focus{outline:none;border-bottom-color:#7A7BDA!important;background:#F7F6FF!important}
+.reading-input:focus{outline:none;border-bottom-color:var(--brand)!important;background:#F7F6FF!important}
 .study-questions .rt p,.reading-questions .rt p,.study-questions .reading-question,.reading-questions .reading-question{margin:10px 0}
 .study-questions,.reading-questions{font-size:15px;line-height:1.85;color:#222}
 
@@ -158,7 +158,7 @@ body.study-mode>.topbar,body.study-mode>.foot{display:none}
 .study-questions th,.reading-questions th,.course-components th{background:#F0F0F0;font-weight:700}
 .reading-input{width:112px!important;height:34px!important;border:1px solid #BFBFBF!important;border-radius:2px!important;background:#fff!important;font-size:16px!important;text-align:left!important;padding:0 10px!important;color:#222}
 .reading-input::placeholder{color:#8C8C8C}
-.reading-input:focus{outline:none;border-color:#7A7BDA!important;box-shadow:0 0 0 2px rgba(122,123,218,.15)}
+.reading-input:focus{outline:none;border-color:var(--brand)!important;box-shadow:0 0 0 2px rgba(122,123,218,.15)}
 .reading-input{max-width:112px!important;min-width:112px!important}
 
 /* 音频条压缩 */

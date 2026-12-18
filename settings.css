@@ -17,10 +17,10 @@
 .settings-seg{display:flex;border:1px solid #e2e2ea;border-radius:8px;overflow:hidden;flex:0 0 auto}
 .settings-seg button{padding:7px 12px;font-size:13px;background:#fff;color:#666;border:0;cursor:pointer;white-space:nowrap}
 .settings-seg button+button{border-left:1px solid #e2e2ea}
-.settings-seg button.on{background:#7A7BDA;color:#fff}
+.settings-seg button.on{background:var(--brand);color:#fff}
 .settings-num{width:80px;padding:6px 8px;border:1px solid #ddd;border-radius:8px;font-size:14px;text-align:center;background:#fff;color:#333}
 .settings-btn{padding:7px 14px;border-radius:8px;font-size:13px;cursor:pointer;border:1px solid #e2e2ea;background:#fff;color:#555}
-.settings-btn.primary{background:#7A7BDA;border-color:#7A7BDA;color:#fff}
+.settings-btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
 .settings-btn.danger{color:#d83b4b;border-color:#f3c2c6}
 .settings-foot{display:flex;align-items:center;justify-content:space-between;padding:12px 22px;border-top:1px solid #eee;font-size:12px;color:#9a9aa8}
 
@@ -67,7 +67,7 @@ html[data-theme="dark"] select{background:#141823;color:#dfe4ee;border-color:#2c
 html[data-theme="dark"] .settings-panel{background:#1c202b;color:#e6e9f1}
 html[data-theme="dark"] .settings-head,html[data-theme="dark"] .settings-sec,html[data-theme="dark"] .settings-foot{border-color:#2a2f3d}
 html[data-theme="dark"] .settings-seg button{background:#222634;color:#b9c0cf}
-html[data-theme="dark"] .settings-seg button.on{background:#5b5ce0;color:#fff}
+html[data-theme="dark"] .settings-seg button.on{background:var(--brand);color:#fff}
 html[data-theme="dark"] .settings-label{color:#e6e9f1}
 html[data-theme="dark"] .settings-close{color:#9aa2b4}
 html[data-theme="dark"] .topnav a.on{background:#12141b}
@@ -80,7 +80,8 @@ html[data-font="small"] .reading-article{font-size:15px}
 
 /* 深色主题：首页/日历文字补丁 */
 html[data-theme="dark"] .topbar{background:#1b1e29}
-html[data-theme="dark"] .topnav a.on{color:#b3b4f4}
+html[data-theme="dark"] .topnav a.on{color:#fff}
+html[data-theme="dark"] .topnav a.on::after{background:var(--brand)}
 html[data-theme="dark"] .calendar-head h2,
 html[data-theme="dark"] .today-main>h1,
 html[data-theme="dark"] .corpus-text strong,
@@ -101,7 +102,7 @@ html[data-theme="dark"] .cal-today,
 html[data-theme="dark"] .cal-back{background:#222634!important;border-color:#31374a!important;color:#b9c0cf!important}
 html[data-theme="dark"] .home-empty-small{color:#8b93a4}
 html[data-theme="dark"] .day-empty{color:#9aa2b4}
-html[data-theme="dark"] .btn.primary-start{background:#5b5ce0;color:#fff}
+html[data-theme="dark"] .btn.primary-start{background:var(--brand);color:#fff}
 
 /* 主题色 */
 html[data-accent="blue"]{--brand:#4B7BD6;--brand-d:#3F69BF;--brand-l:#EDF3FF}
@@ -179,3 +180,14 @@ html[data-theme="dark"]{
 }
 html[data-theme="dark"] .settings-btn{background:color-mix(in srgb,var(--brand) 20%,#12141b)!important;border-color:color-mix(in srgb,var(--brand) 35%,#12141b)!important;color:#eef1f7!important}
 html[data-theme="dark"] .settings-btn:hover{background:color-mix(in srgb,var(--brand) 30%,#12141b)!important}
+
+/* 手机端：设置入口改为右下角悬浮圆形按钮（原本 .topright 在 ≤600px 被隐藏） */
+@media(max-width:600px){
+  html .topright{display:flex!important;position:fixed;right:14px;bottom:20px;z-index:70;gap:0}
+  html .topright .settings-btn{width:46px;height:46px;border-radius:50%;padding:0;font-size:0;box-shadow:0 6px 18px rgba(0,0,0,.28)}
+  html .topright .settings-btn::before{content:"⚙";font-size:22px;line-height:44px;display:block;text-align:center;color:inherit}
+  .settings-panel{max-width:calc(100vw - 16px)!important;max-height:88vh}
+  .settings-row{flex-wrap:wrap}
+  .settings-seg{flex-wrap:wrap}
+  .settings-seg button{min-width:52px}
+}
