@@ -19,8 +19,8 @@
   function load() {
     try {
       const value = JSON.parse(localStorage.getItem(KEY) || '{}');
-      return { words: value.words || {}, sessions: value.sessions || [], active: value.active || null, settings: { seconds: Number(value.settings?.seconds) || 10 } };
-    } catch { return { words: {}, sessions: [], active: null, settings: { seconds: 10 } }; }
+      return { words: value.words || {}, sessions: value.sessions || [], active: value.active || null, settings: { seconds: Number(value.settings?.seconds) || 10, listMode: value.settings?.listMode || 'both' } };
+    } catch { return { words: {}, sessions: [], active: null, settings: { seconds: 10, listMode: 'both' } }; }
   }
   function save() { localStorage.setItem(KEY, JSON.stringify(db)); }
   function reload() { db = load(); return db; }
@@ -98,7 +98,7 @@
     const nav = mk('div', 'corpus-navbar');
     nav.appendChild(button('corpus-icon-btn', '', () => ctx.navTo('#/today'), '返回今日学习')); nav.firstChild.appendChild(icon('back'));
     nav.appendChild(mk('strong', '', '我的听力语料库'));
-    nav.appendChild(mk('span', 'corpus-version', `词库 ${manifest.version}`));
+    nav.appendChild(mk('span', 'corpus-version', `词库版本 ${String(manifest.version).replace(/[_-]/g, '.')}`));
     page.appendChild(nav);
 
     const overview = mk('section', 'corpus-overview');
@@ -122,6 +122,7 @@
     const active = db.active;
     actions.appendChild(button('corpus-btn primary', active ? `继续本轮 ${Math.min(active.index + 1, active.wordIds.length)}/${active.wordIds.length}` : '开始听写', () => active ? ctx.navTo(`#/corpus/learn/${active.mode}/${active.scope}`) : startNew(ctx, 'practice', 'recommend')));
     actions.appendChild(button('corpus-btn secondary', '开始复习', () => startNew(ctx, 'review', homeState.scope)));
+    actions.appendChild(button('corpus-btn secondary', '字母刷词', () => ctx.navTo('#/corpus/table')));
     const setting = mk('label', 'corpus-setting', '每词限时');
     const select = mk('select'); select.setAttribute('aria-label', '每词限时秒数');
     [5, 10, 15, 20, 30, 60, 90].forEach(v => { const o = mk('option', '', `${v} 秒`); o.value = v; o.selected = v === db.settings.seconds; select.appendChild(o); });
@@ -130,9 +131,21 @@
 
     const study = mk('section', 'corpus-section');
     const sectionHead = mk('div', 'corpus-section-head'); sectionHead.appendChild(mk('h2', '', '词汇复习'));
-    const search = mk('input', 'corpus-search'); search.type = 'search'; search.placeholder = '搜索单词'; search.value = homeState.search; search.setAttribute('aria-label', '搜索词库');
+    const searchWrap = mk('div', 'corpus-search-wrap');
+    const search = mk('input', 'corpus-search'); search.type = 'search'; search.placeholder = '输入首字母，如 a / ad'; search.value = homeState.search; search.setAttribute('aria-label', '搜索词库');
     search.oninput = () => { homeState.search = search.value; homeState.shown = 100; renderWordList(); };
-    sectionHead.appendChild(search); study.appendChild(sectionHead);
+    const searchBtn = button('corpus-search-btn', '搜索', () => { homeState.shown = 100; renderWordList(); search.blur(); try { search.blur(); } catch (e) {} }, '搜索');
+    searchWrap.append(search, searchBtn);
+    const modeSeg = mk('div', 'corpus-mode-seg');
+    [['both', '中英'], ['en', '英文'], ['cn', '中文']].forEach(([m, label]) => {
+      const b = button(db.settings.listMode === m ? 'on' : '', label, () => {
+        db.settings.listMode = m; save();
+        $$('button', modeSeg).forEach(x => x.classList.remove('on')); b.classList.add('on'); renderWordList();
+      });
+      modeSeg.appendChild(b);
+    });
+    searchWrap.appendChild(modeSeg);
+    sectionHead.appendChild(searchWrap); study.appendChild(sectionHead);
     const filters = mk('div', 'corpus-filters');
     [['recommend', '推荐复习'], ['star_0', '0 星'], ['star_1', '1 星'], ['star_2', '2 星'], ['star_3', '3 星'], ['all', '全部']].forEach(([scope, label]) => {
       const b = button(homeState.scope === scope ? 'on' : '', label, () => { homeState.scope = scope; homeState.shown = 100; $$('.corpus-filters button', study).forEach(x => x.classList.remove('on')); b.classList.add('on'); renderWordList(); });
@@ -156,19 +169,22 @@
         const local = localWord(w.contentId);
         if (homeState.scope === 'recommend' && !(studied(w) && starOf(w) < 3)) return false;
         if (/^star_[0-3]$/.test(homeState.scope) && !(studied(w) && starOf(w) === Number(homeState.scope.slice(-1)))) return false;
-        if (query && !norm(w.title).includes(query) && !norm(meaning(w)).includes(query)) return false;
+        if (query) { const t = norm(w.title); const cn = /[^\x00-\x7f]/.test(query); if (cn) { if (!norm(meaning(w)).includes(query)) return false; } else if (!t.startsWith(query)) return false; }
         return true;
       }).sort((a, b) => starOf(a) - starOf(b) || (localWord(a.contentId)?.lastAt || 0) - (localWord(b.contentId)?.lastAt || 0) || a.title.localeCompare(b.title));
     }
     function renderWordList() {
       const words = filteredWords(); list.innerHTML = '';
       if (!words.length) list.appendChild(mk('div', 'corpus-empty', homeState.search ? '没有匹配的单词。' : '这个分类暂时没有可复习的词。'));
+      const mode = db.settings.listMode || 'both';
       words.slice(0, homeState.shown).forEach(w => {
-        const row = mk('article', 'corpus-word-row');
+        const row = mk('article', `corpus-word-row mode-${mode}`);
         const play = button('corpus-word-play', '', () => { $$('.corpus-word-play', list).forEach(x => x.classList.remove('playing')); play.classList.add('playing'); const a = audioFor(w, true); a.onended = () => play.classList.remove('playing'); }, `播放 ${w.title} 的发音`); play.appendChild(icon('play'));
         const text = mk('div', 'corpus-word-main');
         const titleRow = mk('div', 'corpus-word-title'); titleRow.appendChild(mk('strong', '', w.title)); titleRow.appendChild(mk('span', 'corpus-phonetic', w.phonetic)); text.appendChild(titleRow);
-        text.appendChild(mk('p', '', meaning(w)));
+        const mean = mk('p', '', meaning(w)); text.appendChild(mean);
+        if (mode === 'cn') { titleRow.style.display = 'none'; }
+        else if (mode === 'en') { mean.style.display = 'none'; }
         if (w.memory) { const memory = mk('details', 'corpus-memory'); memory.appendChild(mk('summary', '', '助记')); memory.appendChild(mk('p', '', w.memory)); text.appendChild(memory); }
         const meta = mk('div', 'corpus-word-meta'); meta.appendChild(stars(starOf(w))); meta.appendChild(mk('span', '', studied(w) ? '已听写' : '待听写'));
         row.append(play, text, meta); list.appendChild(row);
@@ -260,13 +276,12 @@
     const error = mk('div', 'corpus-input-error'); error.setAttribute('role', 'status'); form.appendChild(error);
     const answerActions = mk('div', 'corpus-answer-actions');
     const submit = button('corpus-btn primary', '确定', () => submitAnswer(false), '提交拼写，快捷键 Enter'); submit.type = 'submit';
-    const skip = button('corpus-btn text', '不会', () => revealAnswer(), '查看答案，快捷键 Ctrl 加右方向键');
-    answerActions.append(submit, skip); form.appendChild(answerActions); main.appendChild(form);
+    answerActions.append(submit); form.appendChild(answerActions); main.appendChild(form);
     form.onsubmit = e => { e.preventDefault(); if (!runtime.answered) submitAnswer(false); };
     const feedback = mk('section', 'corpus-feedback'); feedback.hidden = !runtime.answered; main.appendChild(feedback);
     shell.appendChild(main);
     const foot = mk('footer', 'corpus-learn-foot');
-    foot.appendChild(mk('span', '', 'Enter 提交 · Ctrl＋→ 不会'));
+    foot.appendChild(mk('span', '', 'Enter 提交'));
     const next = button('corpus-btn primary corpus-next', session.index === session.wordIds.length - 1 ? '查看结果' : '下一词', nextWord); next.hidden = !runtime.answered;
     foot.appendChild(next); shell.appendChild(foot); ctx.app.appendChild(shell);
     runtime.input = input; runtime.feedback = feedback; runtime.next = next; runtime.timerEl = timer.lastChild; runtime.playButton = play;
@@ -319,8 +334,8 @@
     if (!correct && !fromTimeout) {
       runtime.session.itemWrong = true; save();
       runtime.input.classList.remove('wrong'); void runtime.input.offsetWidth; runtime.input.classList.add('wrong');
-      $('.corpus-input-error', runtime.ctx.app).textContent = '拼写还不正确，再试一次；也可以按 Ctrl＋→ 查看答案。';
-      runtime.input.select(); replay(); return;
+      $('.corpus-input-error', runtime.ctx.app).textContent = '拼写还不正确，直接改字母再提交。';
+      runtime.input.disabled = false; runtime.input.focus(); replay(); return;
     }
     finalizeAnswer(correct, value, false);
   }
@@ -361,7 +376,7 @@
     answer.appendChild(mk('p', 'corpus-answer-meaning', meaning(w)));
     if (result.answer && norm(result.answer) !== norm(w.title)) answer.appendChild(mk('p', 'corpus-your-answer', `你的输入：${result.answer}`));
     if (w.memory) answer.appendChild(mk('p', 'corpus-answer-memory', w.memory));
-    const replayBtn = button('corpus-btn secondary', '再听一次', replay); answer.appendChild(replayBtn); feedback.appendChild(answer);
+    feedback.appendChild(answer);
   }
   function nextWord() {
     if (!runtime?.answered) return;
@@ -418,5 +433,110 @@
   async function todaySummary() { await ensureData(); reload(); return stats(); }
   async function recordStats() { await ensureData(); reload(); return stats(); }
 
-  window.CorpusUI = { home, learn, result, deactivate, todaySummary, recordStats, startNew, stats, reload, finishEarly };
+
+  // ================= 字母刷词（表格模式） =================
+  async function table(ctx, letter) {
+    deactivate(); reload(); setNav(ctx); setTitle('字母刷词');
+    try { await ensureData(); } catch (e) { return errorView(ctx, e); }
+    const L = String(letter || 'A').toUpperCase().replace(/[^A-Z]/g, '') || 'A';
+    const page = mk('div', 'corpus-home wrap ct-page');
+    const nav = mk('div', 'corpus-navbar');
+    nav.appendChild(button('corpus-icon-btn', '', () => ctx.navTo('#/corpus'), '返回词库')); nav.firstChild.appendChild(icon('back'));
+    nav.appendChild(mk('strong', '', '字母刷词')); nav.appendChild(mk('span', 'corpus-version', ''));
+    page.appendChild(nav);
+
+    const counts = {};
+    manifest.words.forEach(w => { const c = String(w.title || '').trim().charAt(0).toUpperCase(); if (/[A-Z]/.test(c)) counts[c] = (counts[c] || 0) + 1; });
+    const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+    const chips = mk('div', 'ct-letters');
+    letters.forEach(c => {
+      const b = button(`ct-letter${c === L ? ' on' : ''}`, `${c}${counts[c] ? ' ' + counts[c] : ''}`, () => ctx.navTo(`#/corpus/table/${c.toLowerCase()}`));
+      if (!counts[c]) b.disabled = true;
+      chips.appendChild(b);
+    });
+    page.appendChild(chips);
+
+    const words = manifest.words.filter(w => norm(w.title).startsWith(L.toLowerCase())).sort((a, b) => norm(a.title).localeCompare(norm(b.title)));
+    const tip = mk('p', 'ct-tip', `点一行播放发音，直接键入字母；错了会闪红，对了变黑并停留。共 ${words.length} 词`);
+    page.appendChild(tip);
+    const rows = mk('div', 'ct-rows'); page.appendChild(rows);
+    const raw = mk('input', 'ct-input'); raw.type = 'text'; raw.autocapitalize = 'none'; raw.autocomplete = 'off'; raw.spellcheck = false; raw.setAttribute('inputmode', 'latin'); raw.setAttribute('aria-label', '输入单词字母');
+    page.appendChild(raw); ctx.app.appendChild(page);
+
+    let cur = null;
+    function renderRow(row, st) {
+      const slots = row._slots; slots.innerHTML = '';
+      const target = st.word.title.replace(/\s+/g, ' ');
+      for (let i = 0; i < target.length; i++) {
+        const c = st.prefix[i];
+        const span = mk('span', c ? 'ct-char' : (target[i] === ' ' ? 'ct-char space' : 'ct-slot'));
+        span.textContent = c ? target[i] : (target[i] === ' ' ? '' : '·');
+        if (c && norm(c) !== norm(target[i])) span.classList.add('bad');
+        slots.appendChild(span);
+      }
+    }
+    function flash(row, ch) {
+      const f = mk('span', 'ct-flash', ch); row._slots.appendChild(f);
+      setTimeout(() => f.remove(), 520);
+    }
+    function finishRow(row, st) {
+      st.done = true; row.classList.add('done');
+      const old = db.words[String(st.word.contentId)] || { attempts: 0, correct: 0, wrong: 0 };
+      old.attempts = (old.attempts || 0) + 1;
+      if (!st.hadWrong) old.correct = (old.correct || 0) + 1; else old.wrong = (old.wrong || 0) + 1;
+      old.star = Math.min(3, Number.isInteger(old.star) ? Math.max(old.star, st.hadWrong ? 1 : 3) : (st.hadWrong ? 1 : 3));
+      old.lastOk = !st.hadWrong; old.lastAt = Date.now(); old.lastDay = dayKey(new Date());
+      db.words[String(st.word.contentId)] = old; save();
+      audioFor(st.word, true);
+      const mark = mk('span', 'ct-done', '✓'); row.appendChild(mark);
+    }
+    words.forEach(w => {
+      const row = mk('article', 'ct-row'); row.tabIndex = 0;
+      const txt = mk('div', 'ct-main');
+      txt.appendChild(mk('p', 'ct-meaning', meaning(w)));
+      const slots = mk('div', 'ct-slots'); txt.appendChild(slots);
+      row.appendChild(txt);
+      const st = { word: w, prefix: '', hadWrong: false, done: false };
+      row._slots = slots; renderRow(row, st);
+      const activate = () => {
+        if (cur && cur.row !== row) cur.row.classList.remove('on');
+        cur = { row, st, el: row };
+        $$('.ct-row', rows).forEach(r => r.classList.remove('on')); row.classList.add('on');
+        raw.value = st.prefix; raw.focus();
+        audioFor(w, true);
+      };
+      row.onclick = activate;
+      row.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activate(); } };
+      rows.appendChild(row);
+    });
+    raw.addEventListener('input', () => {
+      if (!cur) { raw.value = ''; return; }
+      const st = cur.st, target = st.word.title.replace(/\s+/g, ' '), v = raw.value;
+      if (v.length < st.prefix.length) { st.prefix = v; renderRow(cur.row, st); return; }
+      if (v.length > st.prefix.length) {
+        const added = v.slice(st.prefix.length);
+        let bad = -1;
+        for (let i = 0; i < added.length; i++) { const exp = target[st.prefix.length + i] || ''; if (norm(added[i]) !== norm(exp)) { bad = i; break; } }
+        if (bad === -1 && st.prefix.length + added.length <= target.length) {
+          st.prefix = v; raw.value = v; renderRow(cur.row, st);
+          if (norm(st.prefix) === norm(target) && !st.done) finishRow(cur.row, st);
+        } else {
+          st.hadWrong = true;
+          flash(cur.row, added[Math.max(0, bad)]);
+          raw.value = st.prefix;
+          try { if (navigator.vibrate) navigator.vibrate(60); } catch (e) {}
+        }
+      }
+    });
+    raw.addEventListener('keydown', e => {
+      if (!cur) return;
+      if (e.key === 'Backspace' && raw.value.length >= cur.st.prefix.length) {
+        e.preventDefault();
+        cur.st.prefix = cur.st.prefix.slice(0, -1); raw.value = cur.st.prefix; renderRow(cur.row, cur.st);
+      }
+    });
+    setTimeout(() => { const first = $('.ct-row', rows); if (first) first.classList.add('on'); }, 0);
+  }
+
+  window.CorpusUI = { home, learn, result, table, deactivate, todaySummary, recordStats, startNew, stats, reload, finishEarly };
 })();
