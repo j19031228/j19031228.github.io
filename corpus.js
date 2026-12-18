@@ -274,7 +274,12 @@
     runtime.audio.onerror = () => { error.textContent = '发音加载失败，请检查本地媒体文件。'; };
     play.appendChild(runtime.audio);
     if (runtime.answered) showFeedback(session.results[session.index]);
-    else { runtime.audio.play().catch(() => { $('.corpus-listen-hint', main).textContent = '点击上方按钮播放发音，然后输入单词'; }); startTimer(); setTimeout(() => input.focus(), 80); }
+    else {
+      const noAuto = window.IELTS_SETTINGS && window.IELTS_SETTINGS.read().autoPlay === 'off';
+      if (noAuto) $('.corpus-listen-hint', main).textContent = '点击上方按钮播放发音，然后输入单词';
+      else runtime.audio.play().catch(() => { $('.corpus-listen-hint', main).textContent = '点击上方按钮播放发音，然后输入单词'; });
+      startTimer(); setTimeout(() => input.focus(), 80);
+    }
     document.removeEventListener('keydown', keyHandler); document.addEventListener('keydown', keyHandler);
   }
   function replay() {
@@ -329,7 +334,9 @@
     const elapsedMs = Math.max(0, Date.now() - runtime.start);
     const hadWrong = !!session.itemWrong;
     const overtime = !!runtime.overtime;
-    const star = correct && !hadWrong && !revealed && !overtime ? (elapsedMs <= 4000 ? 3 : elapsedMs <= 6000 ? 2 : 1) : 0;
+        const s3 = (window.IELTS_SETTINGS ? Number(window.IELTS_SETTINGS.star3()) : 4) * 1000;
+    const s2 = (window.IELTS_SETTINGS ? Number(window.IELTS_SETTINGS.star2()) : 6) * 1000;
+    const star = correct && !hadWrong && !revealed && !overtime ? (elapsedMs <= s3 ? 3 : elapsedMs <= s2 ? 2 : 1) : 0;
     const result = { contentId: w.contentId, title: w.title, correct, answer, revealed, timeout, overtime, hadWrong, elapsedMs, star, at: Date.now() };
     session.results[session.index] = result;
     const key = String(w.contentId); const old = db.words[key] || { attempts: 0, correct: 0, wrong: 0 };

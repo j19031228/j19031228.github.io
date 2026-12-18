@@ -1,0 +1,183 @@
+/* 雅思学习 · 设置（个性化） —— localStorage: ielts.settings */
+(function () {
+  const KEY = 'ielts.settings';
+  const DEF = { theme: 'light', star3: 4, star2: 6, fontScale: 'normal' };
+  function read() {
+    try { return Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || '{}')); }
+    catch (e) { return Object.assign({}, DEF); }
+  }
+  function write(o) { localStorage.setItem(KEY, JSON.stringify(o)); }
+  function resolvedTheme() {
+    const t = read().theme;
+    if (t === 'auto') return window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    return t === 'dark' ? 'dark' : 'light';
+  }
+  function applyTheme() {
+    document.documentElement.setAttribute('data-theme', resolvedTheme());
+  }
+  function corpusSeconds(v) {
+    try {
+      const k = 'bcz.corpus.v1', d = JSON.parse(localStorage.getItem(k) || '{}');
+      d.settings = d.settings || {};
+      if (v == null) return Number(d.settings.seconds) || 10;
+      d.settings.seconds = Math.max(3, Math.min(90, Number(v) || 10));
+      localStorage.setItem(k, JSON.stringify(d));
+      return d.settings.seconds;
+    } catch (e) { return 10; }
+  }
+  function studyMode(v) {
+    if (v == null) return localStorage.getItem('ielts.studyMode') === 'exam' ? 'exam' : 'practice';
+    localStorage.setItem('ielts.studyMode', v === 'exam' ? 'exam' : 'practice');
+  }
+
+  window.IELTS_SETTINGS = {
+    read, write, applyTheme, corpusSeconds, studyMode,
+    star3: () => read().star3, star2: () => read().star2
+  };
+
+  function esc(x) { return String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+  function open() {
+    close();
+    const s = read();
+    const ov = document.createElement('div');
+    ov.id = 'settings-overlay'; ov.className = 'settings-overlay';
+    ov.innerHTML = `
+      <div class="settings-panel" role="dialog" aria-modal="true" aria-label="设置">
+        <div class="settings-head"><h2>设置</h2><button type="button" class="settings-close" aria-label="关闭">×</button></div>
+        <div class="settings-body">
+
+          <section class="settings-sec">
+            <h3>外观</h3>
+            <div class="settings-row">
+              <div><div class="settings-label">主题配色</div><div class="settings-hint">浅色 / 深色 / 跟随系统</div></div>
+              <div class="settings-seg" data-key="theme">
+                <button type="button" data-v="light">浅色</button><button type="button" data-v="dark">深色</button><button type="button" data-v="auto">跟随系统</button>
+              </div>
+            </div>
+            <div class="settings-row">
+              <div><div class="settings-label">代码/公式字体</div><div class="settings-hint">阅读页正文字号</div></div>
+              <div class="settings-seg" data-key="fontScale">
+                <button type="button" data-v="small">小</button><button type="button" data-v="normal">标准</button><button type="button" data-v="large">大</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="settings-sec">
+            <h3>听写</h3>
+            <div class="settings-row">
+              <div><div class="settings-label">3 星阈值（秒）</div><div class="settings-hint">答对且用时 ≤ 这个秒数，记 3 星</div></div>
+              <input type="number" class="settings-num" data-key="star3" min="1" max="30" step="0.5" value="${esc(s.star3)}">
+            </div>
+            <div class="settings-row">
+              <div><div class="settings-label">2 星阈值（秒）</div><div class="settings-hint">答对且用时 ≤ 这个秒数，记 2 星；再慢为 1 星；超时/答错/看答案为 0 星</div></div>
+              <input type="number" class="settings-num" data-key="star2" min="1" max="60" step="0.5" value="${esc(s.star2)}">
+            </div>
+            <div class="settings-row">
+              <div><div class="settings-label">每词限时（秒）</div><div class="settings-hint">到点后显示「超时」但仍可作答，只是本轮不计星；刷新后生效</div></div>
+              <input type="number" class="settings-num" data-key="seconds" min="3" max="90" step="1" value="${esc(corpusSeconds())}">
+            </div>
+          </section>
+
+          <section class="settings-sec">
+            <h3>学习</h3>
+            <div class="settings-row">
+              <div><div class="settings-label">真题默认模式</div><div class="settings-hint">考试模式＝按机考规则（倒计时、不能暂停/看译文、整场交卷）；练习模式＝有辅助</div></div>
+              <div class="settings-seg" data-key="studyMode">
+                <button type="button" data-v="practice">练习</button><button type="button" data-v="exam">考试</button>
+              </div>
+            </div>
+            <div class="settings-row">
+              <div><div class="settings-label">听写自动播放</div><div class="settings-hint">进入听写页时自动读一遍单词</div></div>
+              <div class="settings-seg" data-key="autoPlay">
+                <button type="button" data-v="on">开</button><button type="button" data-v="off">关</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="settings-sec">
+            <h3>数据</h3>
+            <div class="settings-row">
+              <div><div class="settings-label">清空本机学习记录</div><div class="settings-hint">清除答题、听写、进度等本机缓存（同步到云端的记录不会删）</div></div>
+              <button type="button" class="settings-btn danger" id="settings-clear">清空</button>
+            </div>
+          </section>
+
+        </div>
+        <div class="settings-foot"><span>设置即时生效，保存在本机</span><button type="button" class="settings-btn primary settings-done">完成</button></div>
+      </div>`;
+    document.body.appendChild(ov);
+    document.body.classList.add('settings-open');
+
+    function refresh() {
+      const cur = read();
+      ov.querySelectorAll('.settings-seg').forEach(seg => {
+        const key = seg.dataset.key;
+        let val = key === 'studyMode' ? studyMode() : key === 'autoPlay' ? (cur.autoPlay === 'off' ? 'off' : 'on') : cur[key];
+        seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === String(val)));
+      });
+      ov.querySelector('[data-key="star3"]').value = cur.star3;
+      ov.querySelector('[data-key="star2"]').value = cur.star2;
+      ov.querySelector('[data-key="seconds"]').value = corpusSeconds();
+    }
+
+    ov.addEventListener('click', e => {
+      const segBtn = e.target.closest('.settings-seg button');
+      if (segBtn) {
+        const seg = segBtn.closest('.settings-seg'); const key = seg.dataset.key; const v = segBtn.dataset.v;
+        const cur = read();
+        if (key === 'studyMode') studyMode(v);
+        else if (key === 'autoPlay') { cur.autoPlay = v; write(cur); }
+        else if (key === 'theme') { cur.theme = v; write(cur); applyTheme(); }
+        else if (key === 'fontScale') { cur.fontScale = v; write(cur); applyFontScale(); }
+        refresh();
+        return;
+      }
+      if (e.target.closest('.settings-close') || e.target.closest('.settings-done') || e.target === ov) { close(); return; }
+      if (e.target.closest('#settings-clear')) {
+        if (!confirm('确定清空本机学习记录？')) return;
+        Object.keys(localStorage).forEach(k => {
+          if (k.indexOf('bcz.') === 0 || k.indexOf('ielts.') === 0) localStorage.removeItem(k);
+        });
+        close(); location.reload();
+      }
+    });
+    ov.addEventListener('change', e => {
+      const inp = e.target.closest('.settings-num'); if (!inp) return;
+      const key = inp.dataset.key;
+      if (key === 'seconds') { corpusSeconds(inp.value); refresh(); return; }
+      const cur = read();
+      const v = Math.max(0.5, Number(inp.value) || (key === 'star3' ? 4 : 6));
+      cur[key] = v;
+      write(cur); refresh();
+    });
+    refresh();
+  }
+
+  function close() {
+    const ov = document.getElementById('settings-overlay');
+    if (ov) ov.remove();
+    document.body.classList.remove('settings-open');
+  }
+
+  function applyFontScale() {
+    const v = read().fontScale || 'normal';
+    document.documentElement.setAttribute('data-font', v);
+  }
+
+  function init() {
+    applyTheme(); applyFontScale();
+    const tr = document.querySelector('.topright');
+    if (tr && !tr.querySelector('.settings-btn')) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'pill settings-btn'; b.textContent = '设置';
+      b.onclick = open;
+      tr.appendChild(b);
+    }
+    if (window.matchMedia) {
+      try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (read().theme === 'auto') applyTheme(); }); } catch (e) {}
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();

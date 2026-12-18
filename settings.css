@@ -1,0 +1,104 @@
+/* 设置面板 + 主题（浅色/深色）+ 字号 */
+
+/* ---------- 设置入口与面板 ---------- */
+.settings-btn{cursor:pointer}
+.settings-overlay{position:fixed;inset:0;z-index:200;background:rgba(15,17,25,.55);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;padding:20px}
+.settings-panel{width:min(720px,100%);max-height:min(86vh,760px);display:flex;flex-direction:column;background:#fff;color:#333;border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,.25);overflow:hidden}
+.settings-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid #eee}
+.settings-head h2{font-size:18px;margin:0}
+.settings-close{font-size:22px;line-height:1;color:#999;background:none;border:0;cursor:pointer;padding:4px 8px}
+.settings-body{flex:1;overflow:auto;padding:8px 22px 4px}
+.settings-sec{padding:14px 0 6px;border-bottom:1px solid #f1f1f1}
+.settings-sec:last-child{border-bottom:0}
+.settings-sec h3{font-size:13px;color:#9a9aa8;letter-spacing:.08em;margin:0 0 10px;font-weight:600}
+.settings-row{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:10px 0}
+.settings-label{font-size:14px;color:#333}
+.settings-hint{font-size:12px;color:#9a9aa8;margin-top:3px;line-height:1.5}
+.settings-seg{display:flex;border:1px solid #e2e2ea;border-radius:8px;overflow:hidden;flex:0 0 auto}
+.settings-seg button{padding:7px 12px;font-size:13px;background:#fff;color:#666;border:0;cursor:pointer;white-space:nowrap}
+.settings-seg button+button{border-left:1px solid #e2e2ea}
+.settings-seg button.on{background:#7A7BDA;color:#fff}
+.settings-num{width:80px;padding:6px 8px;border:1px solid #ddd;border-radius:8px;font-size:14px;text-align:center;background:#fff;color:#333}
+.settings-btn{padding:7px 14px;border-radius:8px;font-size:13px;cursor:pointer;border:1px solid #e2e2ea;background:#fff;color:#555}
+.settings-btn.primary{background:#7A7BDA;border-color:#7A7BDA;color:#fff}
+.settings-btn.danger{color:#d83b4b;border-color:#f3c2c6}
+.settings-foot{display:flex;align-items:center;justify-content:space-between;padding:12px 22px;border-top:1px solid #eee;font-size:12px;color:#9a9aa8}
+
+/* ---------- 深色主题 ---------- */
+html[data-theme="dark"]{
+  --bg:#12141b; --surface:#1b1e27; --surface2:#232733; --surface3:#1e2230;
+  --line:#2a2f3d; --track:#3a4052; --ink:#f1f3f8; --ink2:#d6dae5; --ink3:#8b93a4; --ink4:#59617a; --brand-l:#231f45;
+  color-scheme:dark;
+}
+html[data-theme="dark"] body{background:#12141b;color:var(--ink2)}
+html[data-theme="dark"] .home-card,
+html[data-theme="dark"] .day-card,
+html[data-theme="dark"] .unit-card,
+html[data-theme="dark"] .test-card,
+html[data-theme="dark"] .exam-empty,
+html[data-theme="dark"] .record-stat,
+html[data-theme="dark"] .records-list,
+html[data-theme="dark"] .course-head,
+html[data-theme="dark"] .course-main,
+html[data-theme="dark"] .player-page,
+html[data-theme="dark"] .qcard,
+html[data-theme="dark"] .hl-panel,
+html[data-theme="dark"] .selection-tools,
+html[data-theme="dark"] .ci-key,
+html[data-theme="dark"] .ci-subjective,
+html[data-theme="dark"] .course-complete>div{background:#1b1e27;color:var(--ink2);border-color:#2a2f3d}
+html[data-theme="dark"] .unit-card .unit-row:hover,
+html[data-theme="dark"] .day-session{background:#222634}
+html[data-theme="dark"] .day-session:hover{background:#282d3e}
+html[data-theme="dark"] .daily-quote{color:#b9c0cf;border-color:#2a2f3d}
+html[data-theme="dark"] .daily-quote cite,
+html[data-theme="dark"] .day-empty,
+html[data-theme="dark"] .recent-text span{color:#8b93a4}
+html[data-theme="dark"] .coffee-illustration,
+html[data-theme="dark"] .coffee-illustration::before,
+html[data-theme="dark"] .coffee-illustration::after{border-color:#3a4052}
+html[data-theme="dark"] .test-part,
+html[data-theme="dark"] .test-title{border-color:#2a2f3d}
+html[data-theme="dark"] .test-part:hover{background:#242938}
+html[data-theme="dark"] .exam-filters button{color:#b9c0cf}
+html[data-theme="dark"] input,
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] select{background:#141823;color:#dfe4ee;border-color:#2c3242}
+html[data-theme="dark"] .settings-panel{background:#1c202b;color:#e6e9f1}
+html[data-theme="dark"] .settings-head,html[data-theme="dark"] .settings-sec,html[data-theme="dark"] .settings-foot{border-color:#2a2f3d}
+html[data-theme="dark"] .settings-seg button{background:#222634;color:#b9c0cf}
+html[data-theme="dark"] .settings-seg button.on{background:#5b5ce0;color:#fff}
+html[data-theme="dark"] .settings-label{color:#e6e9f1}
+html[data-theme="dark"] .settings-close{color:#9aa2b4}
+html[data-theme="dark"] .topnav a.on{background:#12141b}
+
+/* ---------- 字号 ---------- */
+html[data-font="small"] body{font-size:15px}
+html[data-font="large"] body{font-size:17.5px}
+html[data-font="large"] .reading-article{font-size:18px}
+html[data-font="small"] .reading-article{font-size:15px}
+
+/* 深色主题：首页/日历文字补丁 */
+html[data-theme="dark"] .topbar{background:#1b1e29}
+html[data-theme="dark"] .topnav a.on{color:#b3b4f4}
+html[data-theme="dark"] .calendar-head h2,
+html[data-theme="dark"] .today-main>h1,
+html[data-theme="dark"] .corpus-text strong,
+html[data-theme="dark"] .recent-card h2,
+html[data-theme="dark"] .cal-title{color:#eceff7}
+html[data-theme="dark"] .calendar-head p,
+html[data-theme="dark"] .calendar-legend,
+html[data-theme="dark"] .home-calendar .weekday,
+html[data-theme="dark"] .corpus-text span,
+html[data-theme="dark"] .cal-sum{color:#8b93a4}
+html[data-theme="dark"] .calendar-day{color:#b6bccb}
+html[data-theme="dark"] .calendar-day.outside{color:#4c5466}
+html[data-theme="dark"] .calendar-actions button{color:#8b93a4}
+html[data-theme="dark"] .calendar-day:hover{background:#262b3a}
+html[data-theme="dark"] .corpus-card:hover{background:#202433}
+html[data-theme="dark"] .corpus-arrow{color:#8b93a4}
+html[data-theme="dark"] .cal-today,
+html[data-theme="dark"] .cal-back{background:#222634!important;border-color:#31374a!important;color:#b9c0cf!important}
+html[data-theme="dark"] .home-empty-small{color:#8b93a4}
+html[data-theme="dark"] .day-empty{color:#9aa2b4}
+html[data-theme="dark"] .btn.primary-start{background:#5b5ce0;color:#fff}
