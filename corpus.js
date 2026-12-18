@@ -289,7 +289,14 @@
       const left = Math.max(0, runtime.session.seconds - (Date.now() - runtime.start) / 1000);
       runtime.timerEl.textContent = `${Math.ceil(left)}s`;
       runtime.timerEl.parentElement.classList.toggle('urgent', left <= 3);
-      if (left <= 0) revealAnswer(true);
+      if (left <= 0) {
+        runtime.overtime = true;
+        clearInterval(runtime.timer);
+        runtime.timerEl.textContent = '超时';
+        runtime.timerEl.parentElement.classList.remove('urgent');
+        const hint = $('.corpus-listen-hint', runtime.ctx.app);
+        if (hint) hint.textContent = '时间到，仍可继续作答（本轮 0 星）';
+      }
     };
     update(); runtime.timer = setInterval(update, 200);
   }
@@ -321,8 +328,9 @@
     clearInterval(runtime.timer); runtime.answered = true; runtime.revealed = revealed;
     const elapsedMs = Math.max(0, Date.now() - runtime.start);
     const hadWrong = !!session.itemWrong;
-    const star = correct && !hadWrong && !revealed ? (elapsedMs <= 4000 ? 3 : elapsedMs <= 6000 ? 2 : 1) : 0;
-    const result = { contentId: w.contentId, title: w.title, correct, answer, revealed, timeout, hadWrong, elapsedMs, star, at: Date.now() };
+    const overtime = !!runtime.overtime;
+    const star = correct && !hadWrong && !revealed && !overtime ? (elapsedMs <= 4000 ? 3 : elapsedMs <= 6000 ? 2 : 1) : 0;
+    const result = { contentId: w.contentId, title: w.title, correct, answer, revealed, timeout, overtime, hadWrong, elapsedMs, star, at: Date.now() };
     session.results[session.index] = result;
     const key = String(w.contentId); const old = db.words[key] || { attempts: 0, correct: 0, wrong: 0 };
     old.attempts = (old.attempts || 0) + 1;
@@ -339,7 +347,7 @@
     feedback.innerHTML = ''; feedback.className = `corpus-feedback ${result.correct ? 'correct' : 'wrong'}`;
     const verdict = mk('div', 'corpus-verdict');
     verdict.append(icon(result.correct ? 'check' : 'close'));
-    const text = mk('div'); text.appendChild(mk('strong', '', result.correct ? '回答正确' : result.timeout ? '时间到' : '正确答案'));
+    const text = mk('div'); text.appendChild(mk('strong', '', result.correct ? (result.overtime ? '超时答对' : '回答正确') : '正确答案'));
     text.appendChild(mk('span', '', `用时 ${(result.elapsedMs / 1000).toFixed(1)} 秒`)); verdict.appendChild(text); verdict.appendChild(stars(result.star)); feedback.appendChild(verdict);
     const answer = mk('div', 'corpus-answer-detail');
     const title = mk('div', 'corpus-answer-title'); title.appendChild(mk('h2', '', w.title)); title.appendChild(mk('span', '', w.phonetic)); answer.appendChild(title);
