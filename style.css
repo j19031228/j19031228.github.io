@@ -577,3 +577,10 @@ body.course-mode>.topbar,body.course-mode>.foot{display:none}
 /* 语料库卡片副标题不换行 */
 .corpus-text{min-width:0;overflow:hidden}
 .corpus-text span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;display:block}
+
+/* 双语富文本：默认隐藏中文译文，点“译”展开 */
+.rt-translate{position:relative}
+.rt-translate:not(.show-translation) u{display:none}
+.rt-translate u{text-decoration:none;color:#8a8a8a}
+.rt-translate-toggle{position:absolute;right:10px;top:10px;width:30px;height:30px;border-radius:50%;border:1px solid #c9a96e;background:rgba(255,255,255,.92);color:#8a6d3b;font-size:13px;line-height:1;cursor:pointer;z-index:2}
+.rt-translate-toggle.on{background:#c9a96e;color:#fff}

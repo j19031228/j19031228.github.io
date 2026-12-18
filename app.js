@@ -605,7 +605,17 @@
     // 富文本（含双语）
     if (name === 'translateRichText' || name === 'richText') {
       const b = el('div', 'bubble rt-wrap');
-      b.appendChild(rtHTML(a.richText || a.content));
+      const raw = a.richText || a.content || '';
+      b.appendChild(rtHTML(raw));
+      // 英中对照：中文译文默认收起，点“译”才显示
+      if (/<u[^>]*>[^<]*[\u4e00-\u9fff]/.test(raw)) {
+        b.classList.add('rt-translate');
+        const tg = el('button', 'rt-translate-toggle', '译');
+        tg.type = 'button';
+        tg.title = '显示或隐藏中文译文';
+        tg.onclick = () => { const shown = b.classList.toggle('show-translation'); tg.classList.toggle('on', shown); };
+        b.appendChild(tg);
+      }
       return b;
     }
 
