@@ -1,4 +1,4 @@
-/* 雅思学习 · 本地镜像 —— 按原站实测令牌还原 */
+/* 百词斩雅思 · 本地镜像 —— 按原站实测令牌还原 */
 :root{
   --brand:#7A7BDA; --brand-d:#6F63C9; --brand-l:#F2F0FF;
   --red:#D83B4B; --ok:#43C486; --warn:#F5B73C;
@@ -281,7 +281,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,t
 .day-card{background:#fff;min-height:590px;padding:40px 56px;display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;border-radius:4px}
 .day-empty{text-align:center;padding:40px 0 32px;color:#999;font-size:13px}
 .coffee-illustration{position:relative;width:90px;height:72px;margin:0 auto 24px;border:3px solid #eee;border-top:0;border-radius:5px 5px 18px 18px}
-.coffee-illustration::before{content:"";position:absolute;left:-24px;right:18px;bottom:-16px;height:12px;border:3px solid #eee;border-radius:4px}
+.coffee-illustration::before{content:"";position:absolute;left:-15px;right:-15px;bottom:-17px;height:10px;border:3px solid #eee;border-radius:8px}
 .coffee-illustration::after{content:"";position:absolute;right:-28px;top:12px;width:24px;height:32px;border:3px solid #eee;border-left:0;border-radius:0 16px 16px 0}
 .daily-quote{border-top:1px solid #eee;padding-top:28px;margin:30px 0 0;text-align:center;color:#555}
 .daily-quote p{font-size:21px;line-height:1.45;font-weight:600;margin:0 auto 10px;max-width:480px}
@@ -335,13 +335,13 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,t
 .lesson-name{flex:1;min-width:0;font-size:14px;color:#666;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lesson-meta{font-size:12px;color:#aaa;white-space:nowrap}
 .lesson-arrow{font-size:20px;color:#bbb}
-.cambridge-banner{height:130px;background:#fff0f0;border-bottom:1px solid #f8e6e7}
+.cambridge-banner{height:130px;background:linear-gradient(180deg,#fff4f4 0%,#fff0f0 100%);border-bottom:1px solid #f8e6e7}
 .cambridge-inner{max-width:1120px;height:100%;margin:auto;display:flex;align-items:center;justify-content:center;gap:28px}
-.cambridge-title h1{font-family:Arial,sans-serif;font-size:34px;line-height:1.1;color:#c94d5a;letter-spacing:-1px}
-.cambridge-title p{margin:8px 0 0;font-size:20px;color:#c94d5a;font-weight:600}
-.cambridge-building{position:relative;width:84px;height:74px;border-left:3px solid #555;border-right:3px solid #555}
-.cambridge-building::before{content:"";position:absolute;left:17px;right:17px;bottom:0;height:46px;border:3px solid #555;border-bottom:0;border-radius:40px 40px 0 0}
-.cambridge-building::after{content:"";position:absolute;left:7px;right:7px;top:-9px;height:55px;border-left:3px solid #555;border-right:3px solid #555;transform:skew(-8deg)}
+.cambridge-title{text-align:center}
+.cambridge-title h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:34px;line-height:1.1;color:#b8434f;letter-spacing:.06em}
+.cambridge-title p{margin:10px 0 0;font-size:14px;color:#c98b90;font-weight:400;letter-spacing:.42em}
+.cambridge-title .cam-rule{display:inline-block;width:26px;height:1px;background:#dfb3b7;vertical-align:middle;margin:0 14px 4px}
+.cambridge-building{display:none}
 .exams-original{display:grid;grid-template-columns:184px minmax(0,1fr);gap:32px;align-items:start;padding-top:34px}
 .exam-rail{display:flex;flex-direction:column;align-items:stretch;gap:2px}
 .exam-rail-title{padding:12px 18px;margin-bottom:12px;background:#fff0f1;color:#d65361;border-radius:5px;font-size:14px;font-weight:600}

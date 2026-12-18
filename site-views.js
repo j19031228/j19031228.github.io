@@ -383,10 +383,13 @@
     ctx.VIEW.examFilters[ctx.VIEW.examSubj] = filter;
     const banner = make(ctx, 'section', 'cambridge-banner');
     const bannerInner = make(ctx, 'div', 'cambridge-inner');
-    bannerInner.appendChild(make(ctx, 'div', 'cambridge-building'));
+    // 建筑简图已移除（画不好，改纯排版）
     const title = make(ctx, 'div', 'cambridge-title');
     title.appendChild(make(ctx, 'h1', '', 'IELTS Cambridge'));
-    title.appendChild(make(ctx, 'p', '', '剑桥雅思'));
+    const sub = make(ctx, 'p', '', '剑桥雅思');
+    sub.insertBefore(make(ctx, 'i', 'cam-rule'), sub.firstChild);
+    sub.appendChild(make(ctx, 'i', 'cam-rule'));
+    title.appendChild(sub);
     bannerInner.appendChild(title); banner.appendChild(bannerInner); ctx.app.appendChild(banner);
     const wrap = make(ctx, 'div', 'wrap original-wrap exams-original');
     const rail = make(ctx, 'aside', 'exam-rail');
