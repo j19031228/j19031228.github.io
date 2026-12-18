@@ -6,7 +6,7 @@
 .outline-rail-link{position:relative;min-height:38px;padding:8px 12px 8px 30px;line-height:1.45;border-radius:0}
 .outline-rail-link.on{color:var(--brand)}
 .outline-rail-link.on::before{content:"";position:absolute;left:18px;top:14px;width:4px;height:4px;border-radius:50%;background:var(--brand)}
-.outline-summary{padding:20px 28px;background:linear-gradient(120deg,var(--brand-l),#fbfbff);border:1px solid var(--line)}
+.outline-summary{padding:20px 28px;background:linear-gradient(120deg,var(--brand-l),var(--brand-l));border:1px solid var(--line)}
 .outline-summary h1{color:#4b4b58;font-size:21px}
 .stage-card{border:1px solid var(--line)}
 .stage-description{max-width:900px}
@@ -52,7 +52,7 @@
 .course-chapter-subtitle{margin:22px 0 12px;padding-bottom:12px;border-bottom:1px solid var(--line);color:#999;font-size:12px}
 .course-chapter-list{display:flex;flex-direction:column;gap:5px}
 .course-chapter{display:flex;align-items:flex-start;gap:11px;width:100%;min-height:46px;padding:11px 10px;border-radius:5px;color:#777;text-align:left;line-height:1.5}
-.course-chapter:hover{background:#f5f4fc;color:var(--brand)}
+.course-chapter:hover{background:var(--brand-l);color:var(--brand)}
 .course-chapter.active{background:var(--brand-l);color:var(--brand)}
 .course-chapter-state{display:block;flex:0 0 12px;width:12px;height:12px;margin-top:4px;border:1px solid #bbb;border-radius:50%}
 .course-chapter.active .course-chapter-state{border:4px solid var(--brand)}
@@ -125,7 +125,7 @@
 
 /* 第二轮：常驻子栏目与必答题拦截 */
 .outline-rail-link.other-category{color:#aaa;background:transparent}
-.outline-rail-link.other-category:hover{color:var(--brand);background:#f7f6fd}
+.outline-rail-link.other-category:hover{color:var(--brand);background:var(--brand-l)}
 .course-gate-message{position:fixed;z-index:75;left:50%;bottom:82px;transform:translateX(-50%);width:min(620px,calc(100% - 32px));padding:14px 20px;border:1px solid #efb0b0;border-radius:8px;background:#fff4f2;color:#b33737;box-shadow:0 10px 32px rgba(30,20,30,.22);font-size:14px;line-height:1.6;outline:none}
 .course-gate-message[hidden]{display:none}
 .video-shell .course-gate-message{background:#3a2629;border-color:#92565c;color:#ffd9d9}

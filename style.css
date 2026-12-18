@@ -176,7 +176,7 @@ h1,h2,h3,h4{margin:0;font-weight:600;color:var(--ink)}
 .legend{display:flex;gap:16px;font-size:12px;color:var(--ink4);margin-top:12px}
 .tasks{display:flex;flex-direction:column;gap:8px;margin-top:8px}
 .task{display:flex;align-items:center;gap:14px;padding:14px 12px;border-radius:8px;background:var(--surface3)}
-.task:hover{background:#EFEFF3}
+.task:hover{background:var(--brand-l)}
 .task .ico{width:40px;height:40px;border-radius:10px;background:#fff;display:grid;place-items:center;font-size:20px}
 .task .col2{flex:1;min-width:0}
 .task .n{font-size:15px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -256,12 +256,12 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,t
 .calendar-day.selected{background:var(--brand);color:#fff}
 .calendar-day.learned::after{content:"";position:absolute;bottom:2px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#43c486}
 .calendar-day.selected::after{background:#fff}
-.calendar-legend{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:20px;padding-top:16px;border-top:1px solid #f0f0f4;color:#aaa;font-size:11px}
+.calendar-legend{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:20px;padding-top:16px;border-top:1px solid var(--brand-l);color:#aaa;font-size:11px}
 .calendar-legend span{display:flex;align-items:center;gap:5px}
 .legend-dot{width:6px;height:6px;border-radius:50%;background:#43c486}
 .legend-dot.today{background:var(--brand)}
 .corpus-card{display:flex;align-items:center;gap:18px;width:100%;text-align:left;min-height:104px}
-.corpus-card:hover{background:#fbfaff}
+.corpus-card:hover{background:var(--brand-l)}
 .corpus-icon{display:grid;place-items:center;width:72px;height:72px;flex:0 0 72px;background:var(--brand);color:#fff;border-radius:5px;font-size:13px;font-weight:800;letter-spacing:1px;box-shadow:inset 0 -24px 0 rgba(255,255,255,.12)}
 .corpus-text{display:flex;flex-direction:column;gap:10px;flex:1}
 .corpus-text strong{font-size:18px;color:#444}
@@ -288,14 +288,14 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,t
 .daily-quote span{font-size:13px;color:#999}
 .daily-quote cite{display:block;margin-top:26px;font-size:12px;color:#777;font-style:normal}
 .day-sessions{display:grid;gap:8px;margin:0 0 16px}
-.day-session{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;background:#f8f8fc;border-radius:5px;text-align:left;font-size:13px}
+.day-session{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;background:var(--brand-l);border-radius:5px;text-align:left;font-size:13px}
 .day-session:hover{background:var(--brand-l)}
 .day-session strong{color:var(--brand);font-size:12px;white-space:nowrap}
 .primary-start{align-self:flex-end;margin-top:18px;background:#333;border-radius:999px}
 .primary-start:hover{background:#111}
 .subject-tabs{height:60px;display:flex;align-items:stretch;justify-content:center;gap:0;background:#f4f4f7;border-bottom:1px solid var(--line)}
 .subject-tabs button{position:relative;min-width:128px;padding:0 28px;color:#999;font-size:15px;background:transparent}
-.subject-tabs button:hover{color:var(--brand);background:#fafaff}
+.subject-tabs button:hover{color:var(--brand);background:var(--brand-l)}
 .subject-tabs button.on{background:#fff;color:#333;font-weight:600}
 .subject-tabs button.on::after{content:"";position:absolute;left:36px;right:36px;bottom:0;height:3px;background:var(--brand)}
 .outline-original{display:grid;grid-template-columns:184px minmax(0,1fr);gap:24px;align-items:start}
@@ -394,9 +394,9 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,t
 .foot{background:#414147;color:rgba(255,255,255,.65);padding:36px 20px;margin-top:0}
 
 /* ---------- 普通课逐页学习器 ---------- */
-body.course-mode{background:#f8f8fc}
+body.course-mode{background:var(--brand-l)}
 body.course-mode>.topbar,body.course-mode>.foot{display:none}
-.course-shell{min-height:100dvh;display:flex;flex-direction:column;background:#f8f8fc;color:#333}
+.course-shell{min-height:100dvh;display:flex;flex-direction:column;background:var(--brand-l);color:#333}
 .course-head{height:60px;flex:0 0 60px;display:flex;align-items:center;gap:28px;padding:0 80px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30}
 .course-brand{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:700;white-space:nowrap}
 .course-brand span{display:grid;place-items:center;width:25px;height:25px;background:#d83b4b;color:#fff;border-radius:4px;font-size:14px}
@@ -509,9 +509,9 @@ body.course-mode>.topbar,body.course-mode>.foot{display:none}
 .cal-head{align-items:center}
 .cal-nav{display:flex;align-items:center;gap:2px}
 .cal-arrow{border:0;background:transparent;color:#8A8AA0;font-size:18px;line-height:1;width:26px;height:26px;border-radius:8px;cursor:pointer}
-.cal-arrow:hover{background:#F1F1F8;color:#4A4B8F}
+.cal-arrow:hover{background:var(--brand-l);color:#4A4B8F}
 .cal-title{border:0;background:transparent;font-size:16px;font-weight:700;color:#222;padding:2px 6px;border-radius:8px;cursor:pointer}
-.cal-title:hover{background:#F5F5FB}
+.cal-title:hover{background:var(--brand-l)}
 .cal-today{border:1px solid #E2E2EE;background:#fff;color:#6B6B80;font-size:12px;padding:4px 10px;border-radius:9999px;cursor:pointer}
 .cal-today:hover{border-color:var(--brand);color:var(--brand-d)}
 .cal-sum{font-size:12px;color:#8A8AA0;margin:-2px 0 8px}
@@ -535,7 +535,7 @@ body.course-mode>.topbar,body.course-mode>.foot{display:none}
 .calendar-head p{margin:0!important;line-height:1.4}
 .calendar-actions{display:flex;align-items:center;gap:4px;flex:0 0 auto;height:32px}
 .calendar-actions button{display:flex;align-items:center;justify-content:center;width:30px!important;height:30px!important;min-height:0;padding:0!important;border:0;background:transparent;border-radius:9999px;color:#A0A0B8;font-size:18px!important;line-height:1!important;cursor:pointer}
-.calendar-actions button:hover{background:#F1F1F8;color:var(--brand-d)}
+.calendar-actions button:hover{background:var(--brand-l);color:var(--brand-d)}
 .calendar-actions .cal-back{width:auto!important;padding:0 12px!important;height:26px!important;border:1px solid #E4E4EF!important;color:#6B6B80!important;background:#fff!important;font-size:12px!important;letter-spacing:0}
 .calendar-actions .cal-back:hover{border-color:var(--brand)!important;color:var(--brand-d)!important;background:#fff!important}
 
@@ -572,7 +572,7 @@ body.course-mode>.topbar,body.course-mode>.foot{display:none}
 /* 日历头部最终统一 */
 .calendar-actions{gap:2px!important}
 .calendar-actions button{width:26px!important;height:26px!important;font-size:16px!important;color:#9A9AAE!important;font-weight:400!important}
-.calendar-actions button:hover{background:#EFEFF8!important;color:#4A4B8F!important}
+.calendar-actions button:hover{background:var(--brand-l)!important;color:#4A4B8F!important}
 .calendar-actions .cal-back{height:26px!important;padding:0 10px!important;margin-left:6px!important;font-size:12px!important;color:#6B6B80!important}
 /* 语料库卡片副标题不换行 */
 .corpus-text{min-width:0;overflow:hidden}
