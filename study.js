@@ -28,7 +28,16 @@
   function touch() { if (!active) return; active.state.updatedAt = Date.now(); saveDB(); }
   function recordOpen() {
     const { sku, id, data, state } = active;
-    const item = { sku, id, name: examTitle(data), at: Date.now(), completed: !!state.completed };
+    const prev = db.history.find(x => x.sku === sku && x.id === id) || {};
+    let answered = 0;
+    try {
+      Object.values(state.answers || {}).forEach(p => { if (p && typeof p === 'object') Object.values(p).forEach(v => { if (Array.isArray(v) ? v.length : String(v == null ? '' : v).trim()) answered++; }); });
+    } catch (e) {}
+    const item = Object.assign({}, prev, {
+      sku, id, name: examTitle(data), at: Date.now(), completed: !!state.completed,
+      time: Math.max(prev.time || 0, state.elapsed || 0),
+      answered: Math.max(prev.answered || 0, answered)
+    });
     db.history = [item, ...db.history.filter(x => !(x.sku === sku && x.id === id))].slice(0, 100);
     saveDB();
   }

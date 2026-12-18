@@ -1,7 +1,7 @@
 /* 雅思学习 · 设置（个性化） —— localStorage: ielts.settings */
 (function () {
   const KEY = 'ielts.settings';
-  const DEF = { theme: 'light', star3: 4, star2: 6, fontScale: 'normal' };
+  const DEF = { theme: 'light', star3: 4, star2: 6, fontScale: 'normal', accent: 'indigo', recentMin: 1, recentSort: 'recent', recentCount: 4 };
   function read() {
     try { return Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || '{}')); }
     catch (e) { return Object.assign({}, DEF); }
@@ -14,6 +14,7 @@
   }
   function applyTheme() {
     document.documentElement.setAttribute('data-theme', resolvedTheme());
+    document.documentElement.setAttribute('data-accent', read().accent || 'indigo');
   }
   function corpusSeconds(v) {
     try {
@@ -56,7 +57,13 @@
               </div>
             </div>
             <div class="settings-row">
-              <div><div class="settings-label">代码/公式字体</div><div class="settings-hint">阅读页正文字号</div></div>
+              <div><div class="settings-label">主题色</div><div class="settings-hint">导航栏、按钮、选中态的主色</div></div>
+              <div class="settings-seg" data-key="accent">
+                <button type="button" data-v="indigo">靛紫</button><button type="button" data-v="blue">海蓝</button><button type="button" data-v="green">松绿</button><button type="button" data-v="amber">琥珀</button><button type="button" data-v="rose">玫红</button><button type="button" data-v="teal">青绿</button>
+              </div>
+            </div>
+            <div class="settings-row">
+              <div><div class="settings-label">阅读字号</div><div class="settings-hint">影响正文与阅读文章</div></div>
               <div class="settings-seg" data-key="fontScale">
                 <button type="button" data-v="small">小</button><button type="button" data-v="normal">标准</button><button type="button" data-v="large">大</button>
               </div>
@@ -93,6 +100,20 @@
                 <button type="button" data-v="on">开</button><button type="button" data-v="off">关</button>
               </div>
             </div>
+            <div class="settings-row">
+              <div><div class="settings-label">最近学习·有效判定</div><div class="settings-hint">累计学习时长达到多少分钟才计入“最近学习”（0＝点开就算）</div></div>
+              <input type="number" class="settings-num" data-key="recentMin" min="0" max="60" step="1" value="${esc(s.recentMin)}">
+            </div>
+            <div class="settings-row">
+              <div><div class="settings-label">最近学习·排序</div><div class="settings-hint">按最近学习时间，或按累计学习时长（学得最多的排前面）</div></div>
+              <div class="settings-seg" data-key="recentSort">
+                <button type="button" data-v="recent">最近</button><button type="button" data-v="time">时长</button>
+              </div>
+            </div>
+            <div class="settings-row">
+              <div><div class="settings-label">最近学习·显示条数</div><div class="settings-hint">首页显示前 N 条</div></div>
+              <input type="number" class="settings-num" data-key="recentCount" min="1" max="10" step="1" value="${esc(s.recentCount)}">
+            </div>
           </section>
 
           <section class="settings-sec">
@@ -119,6 +140,8 @@
       ov.querySelector('[data-key="star3"]').value = cur.star3;
       ov.querySelector('[data-key="star2"]').value = cur.star2;
       ov.querySelector('[data-key="seconds"]').value = corpusSeconds();
+      ov.querySelector('[data-key="recentMin"]').value = cur.recentMin;
+      ov.querySelector('[data-key="recentCount"]').value = cur.recentCount;
     }
 
     ov.addEventListener('click', e => {
@@ -130,6 +153,10 @@
         else if (key === 'autoPlay') { cur.autoPlay = v; write(cur); }
         else if (key === 'theme') { cur.theme = v; write(cur); applyTheme(); }
         else if (key === 'fontScale') { cur.fontScale = v; write(cur); applyFontScale(); }
+        else if (key === 'accent') { cur.accent = v; write(cur); applyTheme(); }
+        else if (key === 'recentSort') { cur.recentSort = v; write(cur); }
+        else if (key === 'recentMin') { cur.recentMin = v; write(cur); }
+        else if (key === 'recentCount') { cur.recentCount = v; write(cur); }
         refresh();
         return;
       }
@@ -147,6 +174,8 @@
       const key = inp.dataset.key;
       if (key === 'seconds') { corpusSeconds(inp.value); refresh(); return; }
       const cur = read();
+      if (key === 'recentMin') { cur.recentMin = Math.max(0, Math.min(60, Number(inp.value) || 0)); write(cur); refresh(); return; }
+      if (key === 'recentCount') { cur.recentCount = Math.max(1, Math.min(10, Number(inp.value) || 4)); write(cur); refresh(); return; }
       const v = Math.max(0.5, Number(inp.value) || (key === 'star3' ? 4 : 6));
       cur[key] = v;
       write(cur); refresh();

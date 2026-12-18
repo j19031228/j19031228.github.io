@@ -51,7 +51,24 @@
     while (days.has(dayKey(cursor))) { count++; cursor = new Date(cursor.getTime() - DAY); }
     return count;
   }
-  function recentItems(db) { return [...db.history].sort((a, b) => b.at - a.at); }
+  function recentCfg() {
+    const st = (window.IELTS_SETTINGS && window.IELTS_SETTINGS.read()) || {};
+    return {
+      minSec: Math.max(0, Number(st.recentMin == null ? 1 : st.recentMin)) * 60,
+      sort: st.recentSort === 'time' ? 'time' : 'recent',
+      count: Math.min(10, Math.max(1, Number(st.recentCount) || 4))
+    };
+  }
+  function recentItems(db, opts) {
+    const all = opts && opts.all;
+    const cfg = recentCfg();
+    let arr = [...db.history];
+    if (!all) arr = arr.filter(x => x.completed || (x.time || 0) >= cfg.minSec);
+    arr.sort(cfg.sort === 'time'
+      ? (a, b) => (b.time || 0) - (a.time || 0) || b.at - a.at
+      : (a, b) => b.at - a.at);
+    return arr;
+  }
 
   function today(ctx) {
     clear(ctx, 'today');
@@ -118,7 +135,7 @@
     const recentCard = make(ctx, 'section', 'home-card recent-card');
     recentCard.appendChild(make(ctx, 'h2', '', '最近学习'));
     if (!recent.length) recentCard.appendChild(make(ctx, 'p', 'home-empty-small', '还没有学习记录，从右侧“开始学习”进入课程。'));
-    recent.slice(0, 4).forEach(item => {
+    recent.slice(0, recentCfg().count).forEach(item => {
       const state = lessonState(db, item.sku, item.id);
       const row = button(ctx, 'recent-row', '', () => ctx.navTo(`#/lesson/${item.sku}/${item.id}`));
       row.appendChild(make(ctx, 'i', 'recent-dot'));
@@ -148,10 +165,21 @@
       });
       dayCard.appendChild(sessions);
     }
+    const QUOTES = [
+      ['“Hew out of the mountain of despair a stone of hope.”', '从绝望之岭，劈出希望之石。', '— Martin Luther King, Jr.'],
+      ['“Genius is one percent inspiration and ninety-nine percent perspiration.”', '天才是百分之一的灵感，加百分之九十九的汗水。', '— Thomas Edison'],
+      ['“A journey of a thousand miles begins with a single step.”', '千里之行，始于足下。', '— Lao Tzu'],
+      ['“Well done is better than well said.”', '说得好，不如做得好。', '— Benjamin Franklin']
+    ];
+    let qi = 0; try { qi = (Number(localStorage.getItem('ielts.quote')) || 0) % QUOTES.length; } catch (e) {}
     const quote = make(ctx, 'blockquote', 'daily-quote');
-    quote.appendChild(make(ctx, 'p', '', '“Hew out of the mountain of despair a stone of hope.”'));
-    quote.appendChild(make(ctx, 'span', '', '从绝望之岭，劈出希望之石。'));
-    quote.appendChild(make(ctx, 'cite', '', '— Martin Luther King, Jr.'));
+    const qp = make(ctx, 'p', '', QUOTES[qi][0]);
+    const qs = make(ctx, 'span', '', QUOTES[qi][1]);
+    const qc = make(ctx, 'cite', '', QUOTES[qi][2]);
+    const qbtn = make(ctx, 'button', 'quote-next', '换一句');
+    qbtn.type = 'button';
+    qbtn.onclick = (e) => { e.stopPropagation(); qi = (qi + 1) % QUOTES.length; try { localStorage.setItem('ielts.quote', String(qi)); } catch (e) {} qp.textContent = QUOTES[qi][0]; qs.textContent = QUOTES[qi][1]; qc.textContent = QUOTES[qi][2]; };
+    quote.append(qp, qs, qc, qbtn);
     dayCard.appendChild(quote);
     right.appendChild(dayCard);
     const start = button(ctx, 'btn primary-start', recent.length ? '继续上次学习' : '开始学习', () => {
@@ -447,7 +475,7 @@
   function records(ctx) {
     clear(ctx, 'records');
     const db = store();
-    const recent = recentItems(db);
+    const recent = recentItems(db, { all: true });
     const states = Object.values(db.lessons);
     const quizItems = states.flatMap(x => Object.values(x.quiz || {}));
     const attempts = quizItems.reduce((sum, q) => sum + (q.attempts || 0), 0);
