@@ -170,3 +170,14 @@ body.study-mode>.topbar,body.study-mode>.foot{display:none}
 .listening-page .study-question-panel .study-scroll{padding:10px 24px 40px}
 .listening-page .reading-question{margin:6px 0 10px}
 .reading-questions table,.study-questions table{width:100%!important;max-width:740px}
+
+/* ===== 模式切换 / 考试模式 / 逐题标记 ===== */
+.study-mode-btn{height:32px;padding:0 10px;border-radius:16px;border:1px solid #c9a96e;background:transparent;color:#8a6d3b;font-size:12px;cursor:pointer;white-space:nowrap}
+.study-shell.exam-mode .study-mode-btn{background:#c9a96e;color:#fff}
+.study-shell.exam-mode .pause-button,.study-shell.exam-mode .translate-button{display:none}
+.flag-btn{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;border:1px solid #ddd;background:#fff;color:#bbb;font-size:13px;line-height:1;cursor:pointer;z-index:3}
+.flag-btn.on{background:#fff4d6;border-color:#e0b34d;color:#c78a10}
+.reading-question,.choice-question,.paired-question{position:relative}
+.multi-hint{font-size:12px;color:#999;margin-top:6px}
+.listen-once{display:inline-block;margin:8px 0;padding:8px 14px;border-radius:16px;border:1px solid #c9a96e;background:#fff;color:#8a6d3b;font-size:13px;cursor:pointer}
+.listen-once:disabled{opacity:.55;cursor:default}

@@ -38,6 +38,8 @@
     t.textContent = text; t.classList.add('show'); clearTimeout(t._timer); t._timer = setTimeout(() => t.classList.remove('show'), 1800);
   }
   function isReading(sku) { return String(sku) === '115'; }
+  function isExam() { return localStorage.getItem('ielts.studyMode') === 'exam'; }
+  function examLimit() { return active && active.kind === 'reading' ? 3600 : active && active.kind === 'listening' ? 1800 : 0; }
   function canRender(sku, data) {
     return isReading(sku) && Array.isArray(data.pages) && data.pages.length > 0;
   }
@@ -56,7 +58,10 @@
     timerId = setInterval(() => {
       if (!active) return stopTimer();
       const elapsed = active.state.elapsed + Math.floor((Date.now() - timerStarted) / 1000);
-      const t = $('.study-timer span'); if (t) t.textContent = fmtTime(elapsed);
+      const t = $('.study-timer span');
+      const limit = isExam() ? examLimit() : 0;
+      if (t) t.textContent = fmtTime(limit ? Math.max(0, limit - elapsed) : elapsed);
+      if (limit && elapsed >= limit) { stopTimer(); if (!active.state.completed) gradeAll(); return; }
       if (elapsed % 5 === 0) { active.state.elapsed = elapsed; timerStarted = Date.now(); touch(); }
     }, 1000);
   }
@@ -95,6 +100,12 @@
       </footer>
       <aside class="study-drawer" aria-label="高光与笔记"><div class="study-drawer-head"><h3>高光与笔记</h3><button class="study-icon-btn close-drawer" aria-label="关闭">×</button></div><div class="study-note-list"></div><button class="btn ghost export-progress">导出学习记录</button></aside>`;
     app.appendChild(shell);
+    const modeBtn = make('button', 'study-mode-btn', isExam() ? '考试模式' : '练习模式');
+    modeBtn.title = '切换 考试模式 / 练习模式';
+    modeBtn.type = 'button';
+    modeBtn.onclick = () => { localStorage.setItem('ielts.studyMode', isExam() ? 'practice' : 'exam'); render({ sku, id, data, app }); };
+    $('.study-head', shell).insertBefore(modeBtn, $('.study-timer', shell));
+    shell.classList.toggle('exam-mode', isExam());
     $('.study-title', shell).textContent = examTitle(data);
     $('.notes-button', shell).onclick = () => $('.study-drawer', shell).classList.add('open');
     $('.close-drawer', shell).onclick = () => $('.study-drawer', shell).classList.remove('open');
@@ -132,6 +143,7 @@
     const writingComponents = components.filter(c => c.componentName === 'ieltsParagraph');
     const speakingComponents = components.filter(c => /ielts(Two|Three)Step/.test(c.componentName));
     const kind = articleComponent ? 'reading' : audioComponents.length ? 'listening' : writingComponents.length ? 'writing' : speakingComponents.length ? 'speaking' : 'general';
+    active.kind = kind;
     const article = $('.reading-article', app);
     const questions = $('.reading-questions', app);
     article.innerHTML = '';
@@ -168,6 +180,7 @@
     $('.next-page', app).disabled = state.pageIndex === data.pages.length - 1;
     $('.study-shell', app).classList.toggle('submitted', isSubmitted());
     $('.study-submit', app).textContent = isSubmitted() ? '查看成绩' : '交卷';
+    decorateFlags(questions);
     restoreAnswers();
     if (isSubmitted()) applyGradeStyles();
     restoreHighlights();
@@ -193,6 +206,14 @@
     if (time) h3.appendChild(make('span', 'audio-duration-hint', ' ' + time));
     box.appendChild(h3);
     const audio = localAudio(a.audioUrl); audio.preload = 'metadata'; box.appendChild(audio);
+    if (isExam()) {
+      audio.controls = false; audio.autoplay = true;
+      const once = make('button', 'listen-once', '▶ 播放录音（只播一次）'); once.type = 'button';
+      once.onclick = () => { if (once.disabled) return; once.disabled = true; once.textContent = '播放中…'; audio.play().catch(() => { once.disabled = false; once.textContent = '▶ 播放录音（只播一次）'; }); };
+      audio.addEventListener('ended', () => { once.disabled = true; once.textContent = '录音已播放完毕'; });
+      box.appendChild(once);
+      audio.addEventListener('play', () => { once.disabled = true; once.textContent = '播放中…'; });
+    }
     const transcript = make('details', 'audio-transcript');
     transcript.open = isSubmitted();
     transcript.appendChild(make('summary', 'pre-submit-only', '听力原文与译文（交卷后显示，请先完成作答）'));
@@ -357,6 +378,8 @@
     box.appendChild(htmlBlock(a.stem?.text || a.stem || a.title));
     const list = make('div', 'reading-choice');
     const multi = /MultipleChoice/.test(c.componentName);
+    const lm = strip(a.stem?.text || a.stem || a.title || '').match(/choose\s+(two|three|four|five)/i);
+    const limit = lm ? ({ two: 2, three: 3, four: 4, five: 5 }[lm[1].toLowerCase()]) : 0;
     (a.options || []).forEach(o => {
       const b = make('button', 'reading-option', strip(o.text));
       b.dataset.q = num; b.dataset.value = strip(o.text); b.dataset.correct = o.correct ? '1' : '';
@@ -365,13 +388,15 @@
         const answers = pageAnswers();
         if (multi) {
           const values = Array.isArray(answers[num]) ? answers[num] : [];
-          answers[num] = values.includes(o.text) ? values.filter(x => x !== o.text) : [...values, o.text];
+          if (values.includes(o.text)) answers[num] = values.filter(x => x !== o.text);
+          else if (!limit || values.length < limit) answers[num] = [...values, o.text];
         } else answers[num] = o.text;
         touch(); updateChoiceStates(); renderQuestionNav();
       };
       list.appendChild(b);
     });
     box.appendChild(list);
+    if (multi && limit) box.appendChild(make('div', 'multi-hint', `本题最多选 ${limit} 个`));
     if (a.analysis) box.appendChild(htmlBlock(a.analysis, 'reading-analysis'));
     return box;
   }
@@ -502,6 +527,12 @@
   }
 
   function confirmSubmit() {
+    if (isExam()) {
+      if (active.state.completed) return gradeAll();
+      return modal('确认交卷', '考试模式：整场题目一起交卷，交卷后才显示答案与解析。', [
+        ['继续作答', 'secondary'], ['确认交卷', 'primary', gradeAll]
+      ]);
+    }
     if (isSubmitted()) return showScore();
     const total = allQuestionNumbers().length;
     const answered = allQuestionNumbers().filter(q => { const v = pageAnswers()[q]; return Array.isArray(v) ? v.length : String(v ?? '').trim(); }).length;
@@ -547,6 +578,37 @@
       }
     });
     return { correct, total: nums.length, wrong: nums.length - correct };
+  }
+  function gradeAll() {
+    const st = active.state; const cur = st.pageIndex; let correct = 0, total = 0;
+    for (let i = 0; i < active.data.pages.length; i++) {
+      st.pageIndex = i; renderPage();
+      if (!st.submitted[pageKey()]) { applyGradeStyles(); st.submitted[pageKey()] = true; }
+      const s = scorePage(); correct += s.correct; total += s.total;
+    }
+    st.completed = true; st.pageIndex = cur; renderPage(); saveElapsed(); saveDB();
+    const pct = total ? Math.round(correct / total * 100) : 0;
+    modal('整场成绩', `<div class="study-score"><div><strong>${correct}</strong><span>答对</span></div><div><strong>${total - correct}</strong><span>答错／未答</span></div><div><strong>${pct}%</strong><span>正确率</span></div></div><p>整场已交卷，正确答案与解析已展开。</p>`, [['继续复盘', 'primary']], true);
+  }
+  function toggleFlag(num) {
+    const key = pageKey(); const cur = active.state.review[key] || [];
+    active.state.review[key] = cur.includes(num) ? cur.filter(x => x !== num) : [...cur, num];
+    touch(); updateReview(); renderQuestionNav(); updateFlagButtons();
+  }
+  function updateFlagButtons() {
+    const cur = active.state.review[pageKey()] || [];
+    $$('.flag-btn', active.app).forEach(b => b.classList.toggle('on', cur.includes(Number(b.dataset.flag))));
+  }
+  function decorateFlags(scope) {
+    allQuestionNumbers().forEach(n => {
+      let host = scope.querySelector(`.reading-question[data-q="${n}"]`);
+      if (!host) { const inner = scope.querySelector(`[data-q="${n}"]`); host = inner ? inner.closest('.reading-question') : null; }
+      if (!host || host.querySelector('.flag-btn')) return;
+      const btn = make('button', 'flag-btn', '⚑'); btn.type = 'button'; btn.dataset.flag = n; btn.title = '标记/取消标记本题';
+      btn.onclick = e => { e.stopPropagation(); toggleFlag(n); };
+      host.appendChild(btn);
+    });
+    updateFlagButtons();
   }
   function showScore() {
     const s = scorePage();
