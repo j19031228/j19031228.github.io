@@ -114,3 +114,56 @@ html[data-accent="teal"]{--brand:#2E8E96;--brand-d:#26797F;--brand-l:#E6F5F6}
 .quote-next{display:block;margin:10px auto 0;padding:2px 10px;font-size:12px;color:#9aa0b4;background:none;border:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .quote-next:hover{color:var(--brand)}
 html[data-theme="dark"] .quote-next{color:#8b93a4}
+
+/* 统一主题色：横幅/真题等原粉色区域跟随主题色 */
+.cambridge-banner{background:color-mix(in srgb,var(--brand) 8%,#fff)!important;border-bottom-color:color-mix(in srgb,var(--brand) 16%,#fff)!important}
+.exam-rail-title,.exam-filters button.on,.exam-filters button:hover{background:color-mix(in srgb,var(--brand) 10%,#fff)!important;color:var(--brand)!important}
+.exam-rail button.on{color:var(--brand)!important;border-left-color:var(--brand)!important}
+.exam-rail button:hover{color:var(--brand)!important}
+.test-title{background:var(--brand)!important}
+
+/* 深色主题：大纲页 / 真题页 补齐 */
+html[data-theme="dark"] .subject-tabs{background:#151821;border-bottom-color:#2a2f3d}
+html[data-theme="dark"] .subject-tabs button{color:#8b93a4}
+html[data-theme="dark"] .subject-tabs button.on{background:#1b1e27;color:#eef1f7}
+html[data-theme="dark"] .subject-tabs button:hover{background:#202433;color:var(--brand)}
+html[data-theme="dark"] .outline-summary,
+html[data-theme="dark"] .stage-card{background:#1b1e27}
+html[data-theme="dark"] .outline-summary h1,
+html[data-theme="dark"] .stage-card h2,
+html[data-theme="dark"] .unit-head strong,
+html[data-theme="dark"] .unit-head h3,
+html[data-theme="dark"] .outline-summary strong{color:#e9ecf4}
+html[data-theme="dark"] .outline-summary p,
+html[data-theme="dark"] .outline-summary>strong,
+html[data-theme="dark"] .stage-description{color:#9aa2b4}
+html[data-theme="dark"] .unit-head:hover{background:#202433}
+html[data-theme="dark"] .unit-lessons{background:#1b1e27}
+html[data-theme="dark"] .unit-lesson{border-color:#2a2f3d;color:#cfd4e0}
+html[data-theme="dark"] .course-chapters{background:#1b1e27;border-color:#2a2f3d}
+html[data-theme="dark"] .outline-rail-link,
+html[data-theme="dark"] .outline-rail-category{color:#9aa2b4}
+html[data-theme="dark"] .training-card{background:#1b1e27;border-color:#2a2f3d}
+html[data-theme="dark"] .exam-book>summary{color:#cfd4e0}
+html[data-theme="dark"] .exam-rail button{color:#9aa2b4;border-left-color:#2a2f3d}
+html[data-theme="dark"] .exam-filters button{background:#1b1e27;color:#b9c0cf}
+html[data-theme="dark"] .cambridge-banner{background:color-mix(in srgb,var(--brand) 18%,#12141b)!important;border-bottom-color:#2a2f3d!important}
+html[data-theme="dark"] .cambridge-title h1{color:color-mix(in srgb,var(--brand) 70%,#fff)}
+html[data-theme="dark"] .exam-rail-title,
+html[data-theme="dark"] .exam-filters button.on,
+html[data-theme="dark"] .exam-filters button:hover{background:color-mix(in srgb,var(--brand) 22%,#12141b)!important;color:color-mix(in srgb,var(--brand) 70%,#fff)!important}
+html[data-theme="dark"] .exam-rail button.on{color:color-mix(in srgb,var(--brand) 75%,#fff)!important;border-left-color:var(--brand)!important}
+html[data-theme="dark"] .test-title{background:color-mix(in srgb,var(--brand) 78%,#000)!important}
+html[data-theme="dark"] .settings-btn{background:rgba(255,255,255,.14);color:#fff}
+html[data-theme="dark"] .settings-btn:hover{background:rgba(255,255,255,.24)}
+
+/* 深色：大纲页残留（展开的单元头、左侧分组、阶段徽章） */
+html[data-theme="dark"] .unit-head[aria-expanded="true"]{background:#202433}
+html[data-theme="dark"] .unit-title strong{color:#e9ecf4}
+html[data-theme="dark"] .unit-title small{color:#8b93a4}
+html[data-theme="dark"] .unit-lessons{border-top-color:#2a2f3d}
+html[data-theme="dark"] .outline-rail-category{background:#1b1e27;color:#b9c0cf}
+html[data-theme="dark"] .outline-rail-category:hover,
+html[data-theme="dark"] .outline-rail-category.on{background:#222634;color:color-mix(in srgb,var(--brand) 70%,#fff)}
+html[data-theme="dark"] .stage-badge{background:#222634;color:color-mix(in srgb,var(--brand) 70%,#fff)}
+html[data-theme="dark"] .training-toggle,.training-heading,.unit-chevron{color:#b9c0cf}
