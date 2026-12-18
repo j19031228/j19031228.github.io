@@ -338,9 +338,9 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,t
 .cambridge-banner{height:130px;background:linear-gradient(180deg,#fff4f4 0%,#fff0f0 100%);border-bottom:1px solid #f8e6e7}
 .cambridge-inner{max-width:1120px;height:100%;margin:auto;display:flex;align-items:center;justify-content:center;gap:28px}
 .cambridge-title{text-align:center}
-.cambridge-title h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:34px;line-height:1.1;color:#b8434f;letter-spacing:.06em}
-.cambridge-title p{margin:10px 0 0;font-size:14px;color:#c98b90;font-weight:400;letter-spacing:.42em}
-.cambridge-title .cam-rule{display:inline-block;width:26px;height:1px;background:#dfb3b7;vertical-align:middle;margin:0 14px 4px}
+.cambridge-title h1{font-family:Arial,sans-serif;font-weight:700;font-size:36px;line-height:1.1;color:#c94d5a;letter-spacing:-.5px}
+.cambridge-title p{display:none}
+.cambridge-title .cam-rule{display:none}
 .cambridge-building{display:none}
 .exams-original{display:grid;grid-template-columns:184px minmax(0,1fr);gap:32px;align-items:start;padding-top:34px}
 .exam-rail{display:flex;flex-direction:column;align-items:stretch;gap:2px}

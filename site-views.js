@@ -386,10 +386,7 @@
     // 建筑简图已移除（画不好，改纯排版）
     const title = make(ctx, 'div', 'cambridge-title');
     title.appendChild(make(ctx, 'h1', '', 'IELTS Cambridge'));
-    const sub = make(ctx, 'p', '', '剑桥雅思');
-    sub.insertBefore(make(ctx, 'i', 'cam-rule'), sub.firstChild);
-    sub.appendChild(make(ctx, 'i', 'cam-rule'));
-    title.appendChild(sub);
+    // 横幅只保留英文标题（中文副标题出戏，已移除）
     bannerInner.appendChild(title); banner.appendChild(bannerInner); ctx.app.appendChild(banner);
     const wrap = make(ctx, 'div', 'wrap original-wrap exams-original');
     const rail = make(ctx, 'aside', 'exam-rail');
