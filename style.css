@@ -324,7 +324,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,t
 .unit-status{width:20px;height:20px;flex:0 0 20px;border:6px solid var(--line);border-radius:50%;background:#fff}
 .unit-status.partial{border-color:#ffe2b6;background:#f5b73c}
 .unit-status.complete{border-color:#d8f4e6;background:#43c486}
-.unit-chevron{font-size:20px;color:#777}
+.unit-chevron{font-size:20px;color:var(--ink3)}
 .unit-lessons{border-top:1px solid var(--line);padding:6px 20px 14px}
 .unit-lesson{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:8px 4px;border-bottom:1px dashed var(--line);text-align:left}
 .unit-lesson:last-child{border-bottom:0}
