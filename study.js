@@ -181,6 +181,10 @@
     $('.study-shell', app).classList.toggle('submitted', isSubmitted());
     $('.study-submit', app).textContent = isSubmitted() ? '查看成绩' : '交卷';
     decorateFlags(questions);
+    try {
+      const wl = wordLimitOf((($('.study-instruction', app) || {}).innerText || '') + ' ' + (questions.innerText || ''));
+      if (wl) $$('.reading-input', questions).forEach(i => { i.dataset.wlimit = wl; });
+    } catch (e) {}
     restoreAnswers();
     if (isSubmitted()) applyGradeStyles();
     restoreHighlights();
@@ -244,7 +248,12 @@
     area.placeholder = '在这里输入你的作文，内容会自动保存…';
     const answers = pageAnswers(); area.value = answers.response || '';
     const count = make('div', 'writing-count');
-    const update = () => { const text = area.value.trim(); count.textContent = `${text ? text.split(/\s+/).length : 0} 词 · 自动保存`; };
+    const update = () => {
+      const text = area.value.trim(); const n = text ? text.split(/\s+/).length : 0;
+      const need = /WRITING\s*TASK\s*2/i.test(($('.study-article', active.app) || {}).innerText || '') ? 250 : 150;
+      count.textContent = `${n} 词 · 建议至少 ${need} 词（不足会扣分）· 自动保存`;
+      count.classList.toggle('low', n > 0 && n < need);
+    };
     area.oninput = () => { answers.response = area.value; touch(); update(); };
     update(); box.append(area, count);
     box.appendChild(make('p', 'writing-note', '本地版保存作文与用时，不进行 AI 自动评分。'));
@@ -409,6 +418,27 @@
     (options || []).forEach(o => { if (o.text) wrap.appendChild(make('div', 'paired-option', strip(o.text))); });
     return wrap;
   }
+  function attachMatchDrop(box) {
+    const selects = $$('.reading-select', box);
+    $$('.paired-option', box).forEach(chip => {
+      const L = letterOf(chip.textContent);
+      if (!L) return;
+      chip.draggable = true; chip.dataset.letter = L;
+      chip.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', L); e.dataTransfer.effectAllowed = 'copy'; });
+      chip.addEventListener('click', () => {
+        const t = $$('.match-drop-active', box)[0];
+        if (!t) { toast('先点一下题目里的空格，再点选项'); return; }
+        t.value = L; t.dispatchEvent(new Event('input', { bubbles: true })); t.classList.remove('match-drop-active');
+      });
+    });
+    selects.forEach(sel => {
+      sel.classList.add('match-drop');
+      sel.addEventListener('focus', () => { $$('.match-drop-active', box).forEach(x => x.classList.remove('match-drop-active')); sel.classList.add('match-drop-active'); });
+      sel.addEventListener('dragover', e => { e.preventDefault(); sel.classList.add('drag-over'); });
+      sel.addEventListener('dragleave', () => sel.classList.remove('drag-over'));
+      sel.addEventListener('drop', e => { e.preventDefault(); sel.classList.remove('drag-over'); const L = e.dataTransfer.getData('text/plain'); if (L) { sel.value = L; sel.dispatchEvent(new Event('input', { bubbles: true })); } });
+    });
+  }
   function renderTablePaired(c) {
     const a = c.attrs;
     const box = make('section', 'reading-question paired-question');
@@ -427,6 +457,7 @@
       line.appendChild(select); line.appendChild(document.createTextNode(row.text.replace(/^\s*\d+[.、]?\s*/, '')));
       box.appendChild(line);
     });
+    attachMatchDrop(box);
     if (a.analysis) box.appendChild(htmlBlock(a.analysis, 'reading-analysis'));
     return box;
   }
@@ -450,6 +481,7 @@
       span.replaceWith(select);
     });
     box.appendChild(content);
+    attachMatchDrop(box);
     if (a.analysis) box.appendChild(htmlBlock(a.analysis, 'reading-analysis'));
     return box;
   }
@@ -541,12 +573,20 @@
       ['继续作答', 'secondary'], ['确认交卷', 'primary', gradePage]
     ]);
   }
+  function wordLimitOf(text) {
+    const m = String(text || '').match(/NO\s+MORE\s+THAN\s+(ONE|TWO|THREE|FOUR)\s+WORDS?/i);
+    if (m) return { ONE: 1, TWO: 2, THREE: 3, FOUR: 4 }[m[1].toUpperCase()];
+    if (/ONE\s+WORD\s+ONLY/i.test(text)) return 1;
+    return 0;
+  }
+  function countWords(v) { const t = String(v || '').trim(); return t ? t.split(/\s+/).length : 0; }
+  function overLimit(value, limit) { return Number(limit) > 0 && countWords(value) > Number(limit); }
   function matchesAnswer(value, expected) {
     return String(expected || '').split(/\s+\/\s+/).some(answer => norm(value) && norm(value) === norm(answer));
   }
   function applyGradeStyles() {
     $$('.reading-input,.reading-select', active.app).forEach(input => {
-      const ok = matchesAnswer(input.value, input.dataset.answer);
+      const ok = matchesAnswer(input.value, input.dataset.answer) && !overLimit(input.value, input.dataset.wlimit);
       input.classList.toggle('correct', !!ok); input.classList.toggle('wrong', !ok); input.disabled = true;
     });
     $$('.reading-option', active.app).forEach(b => {
@@ -570,7 +610,7 @@
     nums.forEach(q => {
       const inputs = $$('.reading-input,.reading-select', active.app).filter(x => x.dataset.q === String(q));
       const options = $$('.reading-option', active.app).filter(x => x.dataset.q === String(q));
-      if (inputs.length) { if (inputs.every(x => matchesAnswer(answers[q], x.dataset.answer))) correct++; }
+      if (inputs.length) { if (inputs.every(x => matchesAnswer(answers[q], x.dataset.answer) && !overLimit(answers[q], x.dataset.wlimit))) correct++; }
       else if (options.length) {
         const expected = options.filter(x => x.dataset.correct === '1').map(x => x.dataset.value).sort();
         const actual = (Array.isArray(answers[q]) ? answers[q] : [answers[q]]).filter(Boolean).sort();

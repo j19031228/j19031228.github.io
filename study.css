@@ -181,3 +181,11 @@ body.study-mode>.topbar,body.study-mode>.foot{display:none}
 .multi-hint{font-size:12px;color:#999;margin-top:6px}
 .listen-once{display:inline-block;margin:8px 0;padding:8px 14px;border-radius:16px;border:1px solid #c9a96e;background:#fff;color:#8a6d3b;font-size:13px;cursor:pointer}
 .listen-once:disabled{opacity:.55;cursor:default}
+
+/* ===== 匹配题拖拽 / 字数提示 ===== */
+.paired-option{cursor:grab;user-select:none}
+.paired-option:active{cursor:grabbing}
+.reading-select.match-drop{min-width:64px;min-height:34px;border:1px dashed #c9a96e;border-radius:6px;background:#fffdf7;color:#333;padding:4px 6px;cursor:pointer}
+.reading-select.match-drop.drag-over{background:#fff3cf;border-color:#b8860b}
+.match-drop-active{outline:2px solid #c9a96e;outline-offset:1px}
+.writing-count.low{color:#d83b4b}
