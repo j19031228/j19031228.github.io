@@ -194,3 +194,8 @@ html[data-theme="dark"] .settings-btn:hover{background:color-mix(in srgb,var(--b
 
 html[data-theme="dark"] .topnav a.on{background:color-mix(in srgb,var(--brand) 32%,#12141b)}
 html[data-theme="dark"] .topnav a:hover{background:color-mix(in srgb,var(--brand) 16%,#12141b)}
+
+/* 浅色：次级科目栏与大纲的分组底/徽章跟随主题色 */
+html:not([data-theme="dark"]) .subject-tabs{background:color-mix(in srgb,var(--brand) 6%,#f4f4f7)}
+.subject-tabs button.on{color:var(--brand)}
+html[data-theme="dark"] .subject-tabs button.on{color:#eef1f7}
