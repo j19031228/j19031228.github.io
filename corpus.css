@@ -90,3 +90,26 @@
 .ct-input{position:fixed;left:8px;bottom:4px;width:1px;height:1px;opacity:.01;border:0;background:transparent;font-size:16px;pointer-events:none}
 html[data-theme="dark"] .ct-letter{background:#1b1e27;color:#d6dae5}
 html[data-theme="dark"] .corpus-search-btn{background:rgba(255,255,255,.06)}
+
+
+/* ===== 字母刷词顶部词数 ===== */
+.ct-count{font-size:15px;font-weight:600;color:var(--corpus-ink);margin:2px 0 4px}
+.ct-tip{margin-top:0}
+
+/* ===== 单词卡 ===== */
+.card-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 12px}
+.card-dir{display:flex;border:1px solid var(--corpus-line);border-radius:18px;overflow:hidden}
+.card-dir button{padding:8px 16px;font-size:13px;background:transparent;color:var(--corpus-muted);border:0;cursor:pointer}
+.card-dir button.on{background:var(--corpus-brand-soft);color:var(--corpus-brand);font-weight:600}
+.card-box{position:relative;min-height:300px;border:1px solid var(--corpus-line);border-radius:16px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:28px 20px;text-align:center}
+.card-face{width:100%;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:12px}
+.card-word{font-size:34px;font-weight:700;color:var(--corpus-ink);line-height:1.25;word-break:break-word}
+.card-phonetic{font-size:16px;color:var(--corpus-muted)}
+.card-answer{font-size:18px;line-height:1.6;color:var(--corpus-ink);border-top:1px dashed var(--corpus-line);padding-top:14px;width:80%}
+.card-hint{font-size:13px;color:var(--corpus-muted);opacity:.75}
+.card-end{font-size:18px;color:var(--corpus-ink);text-align:center}
+.card-actions{display:flex;gap:12px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.card-box .corpus-word-play{position:absolute;right:14px;top:14px}
+.corpus-btn.danger{background:rgba(216,59,75,.1);color:#d83b4b;border:1px solid rgba(216,59,75,.35)}
+html[data-theme="dark"] .card-box{background:#1b1e27}
+html[data-theme="dark"] .card-word,html[data-theme="dark"] .card-answer{color:#e9ecf4}

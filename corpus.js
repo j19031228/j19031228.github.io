@@ -98,7 +98,6 @@
     const nav = mk('div', 'corpus-navbar');
     nav.appendChild(button('corpus-icon-btn', '', () => ctx.navTo('#/today'), '返回今日学习')); nav.firstChild.appendChild(icon('back'));
     nav.appendChild(mk('strong', '', '我的听力语料库'));
-    nav.appendChild(mk('span', 'corpus-version', `词库版本 ${String(manifest.version).replace(/[_-]/g, '.')}`));
     page.appendChild(nav);
 
     const overview = mk('section', 'corpus-overview');
@@ -123,6 +122,7 @@
     actions.appendChild(button('corpus-btn primary', active ? `继续本轮 ${Math.min(active.index + 1, active.wordIds.length)}/${active.wordIds.length}` : '开始听写', () => active ? ctx.navTo(`#/corpus/learn/${active.mode}/${active.scope}`) : startNew(ctx, 'practice', 'recommend')));
     actions.appendChild(button('corpus-btn secondary', '开始复习', () => startNew(ctx, 'review', homeState.scope)));
     actions.appendChild(button('corpus-btn secondary', '字母刷词', () => ctx.navTo('#/corpus/table')));
+    actions.appendChild(button('corpus-btn secondary', '单词卡', () => ctx.navTo('#/corpus/cards')));
     const setting = mk('label', 'corpus-setting', '每词限时');
     const select = mk('select'); select.setAttribute('aria-label', '每词限时秒数');
     [5, 10, 15, 20, 30, 60, 90].forEach(v => { const o = mk('option', '', `${v} 秒`); o.value = v; o.selected = v === db.settings.seconds; select.appendChild(o); });
@@ -132,7 +132,7 @@
     const study = mk('section', 'corpus-section');
     const sectionHead = mk('div', 'corpus-section-head'); sectionHead.appendChild(mk('h2', '', '词汇复习'));
     const searchWrap = mk('div', 'corpus-search-wrap');
-    const search = mk('input', 'corpus-search'); search.type = 'search'; search.placeholder = '输入首字母，如 a / ad'; search.value = homeState.search; search.setAttribute('aria-label', '搜索词库');
+    const search = mk('input', 'corpus-search'); search.type = 'search'; search.placeholder = ''; search.value = homeState.search; search.setAttribute('aria-label', '搜索词库');
     search.oninput = () => { homeState.search = search.value; homeState.shown = 100; renderWordList(); };
     const searchBtn = button('corpus-search-btn', '搜索', () => { homeState.shown = 100; renderWordList(); search.blur(); try { search.blur(); } catch (e) {} }, '搜索');
     searchWrap.append(search, searchBtn);
@@ -442,7 +442,7 @@
     const page = mk('div', 'corpus-home wrap ct-page');
     const nav = mk('div', 'corpus-navbar');
     nav.appendChild(button('corpus-icon-btn', '', () => ctx.navTo('#/corpus'), '返回词库')); nav.firstChild.appendChild(icon('back'));
-    nav.appendChild(mk('strong', '', '字母刷词')); nav.appendChild(mk('span', 'corpus-version', ''));
+    nav.appendChild(mk('strong', '', '字母刷词'));
     page.appendChild(nav);
 
     const counts = {};
@@ -457,7 +457,8 @@
     page.appendChild(chips);
 
     const words = manifest.words.filter(w => norm(w.title).startsWith(L.toLowerCase())).sort((a, b) => norm(a.title).localeCompare(norm(b.title)));
-    const tip = mk('p', 'ct-tip', `点一行播放发音，直接键入字母；错了会闪红，对了变黑并停留。共 ${words.length} 词`);
+    page.appendChild(mk('div', 'ct-count', `${L} 开头 · 共 ${words.length} 词`));
+    const tip = mk('p', 'ct-tip', '点一行播放发音，直接键入字母；错了会闪红，对了变黑并停留');
     page.appendChild(tip);
     const rows = mk('div', 'ct-rows'); page.appendChild(rows);
     const raw = mk('input', 'ct-input'); raw.type = 'text'; raw.autocapitalize = 'none'; raw.autocomplete = 'off'; raw.spellcheck = false; raw.setAttribute('inputmode', 'latin'); raw.setAttribute('aria-label', '输入单词字母');
@@ -538,5 +539,92 @@
     setTimeout(() => { const first = $('.ct-row', rows); if (first) first.classList.add('on'); }, 0);
   }
 
-  window.CorpusUI = { home, learn, result, table, deactivate, todaySummary, recordStats, startNew, stats, reload, finishEarly };
+
+  // ================= 单词卡（看英文想中文 / 看中文想英文） =================
+  async function cards(ctx, letter) {
+    deactivate(); reload(); setNav(ctx); setTitle('单词卡');
+    try { await ensureData(); } catch (e) { return errorView(ctx, e); }
+    const L = String(letter || '').toUpperCase().replace(/[^A-Z]/g, '');
+    const page = mk('div', 'corpus-home wrap card-page');
+    const nav = mk('div', 'corpus-navbar');
+    nav.appendChild(button('corpus-icon-btn', '', () => ctx.navTo('#/corpus'), '返回词库')); nav.firstChild.appendChild(icon('back'));
+    nav.appendChild(mk('strong', '', '单词卡'));
+    page.appendChild(nav); ctx.app.appendChild(page);
+
+    const counts = {}; let allCount = 0;
+    manifest.words.forEach(w => { const c = String(w.title || '').trim().charAt(0).toUpperCase(); if (/[A-Z]/.test(c)) counts[c] = (counts[c] || 0) + 1; }); allCount = manifest.words.length;
+    const chips = mk('div', 'ct-letters');
+    const allBtn = button(`ct-letter${!L ? ' on' : ''}`, `全部 ${allCount}`, () => ctx.navTo('#/corpus/cards'));
+    chips.appendChild(allBtn);
+    'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(c => {
+      const b = button(`ct-letter${c === L ? ' on' : ''}`, `${c}${counts[c] ? ' ' + counts[c] : ''}`, () => ctx.navTo(`#/corpus/cards/${c.toLowerCase()}`));
+      if (!counts[c]) b.disabled = true;
+      chips.appendChild(b);
+    });
+    page.appendChild(chips);
+
+    let pool = manifest.words.filter(w => !L || norm(w.title).startsWith(L.toLowerCase())).sort((a, b) => norm(a.title).localeCompare(norm(b.title)));
+    let dir = 'en2cn'; // en2cn 看英文想中文 / cn2en 看中文想英文
+    let idx = 0, revealed = false, known = 0, marked = false;
+
+    const bar = mk('div', 'card-bar');
+    const seg = mk('div', 'card-dir');
+    [['en2cn', '英 → 中'], ['cn2en', '中 → 英']].forEach(([d, label]) => {
+      const b = button(d === dir ? 'on' : '', label, () => { dir = d; revealed = false; marked = false; render(); });
+      seg.appendChild(b);
+    });
+    const counter = mk('span', 'ct-count');
+    bar.append(seg, counter); page.appendChild(bar);
+
+    const box = mk('div', 'card-box'); page.appendChild(box);
+    const actions = mk('div', 'card-actions'); page.appendChild(actions);
+
+    function render() {
+      box.innerHTML = ''; actions.innerHTML = '';
+      if (!pool.length) { box.appendChild(mk('div', 'corpus-empty', '这个字母暂时没有单词。')); counter.textContent = ''; return; }
+      if (idx >= pool.length) {
+        box.appendChild(mk('div', 'card-end', `本组完成：${pool.length} 词，不认识 ${pool.length - known} 个`));
+        counter.textContent = `${pool.length} / ${pool.length}`;
+        actions.appendChild(button('corpus-btn primary', '再来一组', () => { idx = 0; known = 0; revealed = false; marked = false; render(); }));
+        actions.appendChild(button('corpus-btn secondary', '返回词库', () => ctx.navTo('#/corpus')));
+        return;
+      }
+      const w = pool[idx];
+      counter.textContent = `${idx + 1} / ${pool.length}`;
+      const card = mk('div', 'card-face');
+      const front = dir === 'en2cn' ? w.title : meaning(w);
+      const back = dir === 'en2cn' ? meaning(w) : `${w.title}`;
+      card.appendChild(mk('div', 'card-word', front));
+      if (dir === 'en2cn') { const ph = mk('div', 'card-phonetic', w.phonetic || ''); card.appendChild(ph); }
+      if (revealed) { card.appendChild(mk('div', 'card-answer', back)); }
+      else card.appendChild(mk('div', 'card-hint', '点卡片看答案'));
+      box.appendChild(card);
+      const speaker = button('corpus-word-play', '', () => audioFor(w, true), `播放 ${w.title} 的发音`); speaker.appendChild(icon('play'));
+      box.appendChild(speaker);
+      card.onclick = () => { if (!revealed) { revealed = true; render(); if (dir === 'cn2en') audioFor(w, true); } };
+
+      const mark = (ok) => {
+        if (marked) return;
+        marked = true; known += ok ? 1 : 0;
+        const key = String(w.contentId), old = db.words[key] || { attempts: 0, correct: 0, wrong: 0 };
+        old.attempts = (old.attempts || 0) + 1;
+        if (ok) old.correct = (old.correct || 0) + 1; else old.wrong = (old.wrong || 0) + 1;
+        const st = ok ? (revealed ? 2 : 3) : 1;
+        old.star = Math.min(3, Math.max(Number.isInteger(old.star) ? old.star : 0, st));
+        old.lastOk = ok; old.lastAt = Date.now(); old.lastDay = dayKey(new Date());
+        db.words[key] = old; save();
+        idx++; revealed = false; marked = false; render();
+      };
+      if (!revealed) {
+        actions.appendChild(button('corpus-btn danger', '不认识', () => { revealed = true; render(); }));
+        actions.appendChild(button('corpus-btn primary', '认识', () => mark(true)));
+      } else {
+        actions.appendChild(button('corpus-btn secondary', '不认识', () => mark(false)));
+        actions.appendChild(button('corpus-btn primary', '认识', () => mark(true)));
+      }
+    }
+    render();
+  }
+
+  window.CorpusUI = { home, learn, result, table, cards, deactivate, todaySummary, recordStats, startNew, stats, reload, finishEarly };
 })();

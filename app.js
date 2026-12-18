@@ -1210,6 +1210,7 @@
     else if (p[0] === 'corpus' && p[1] === 'learn') await window.CorpusUI.learn(ctx, p[2] || 'practice', p[3] || 'recommend');
     else if (p[0] === 'corpus' && p[1] === 'result') window.CorpusUI.result(ctx, p[2]);
     else if (p[0] === 'corpus' && p[1] === 'table') await window.CorpusUI.table(ctx, p[2]);
+    else if (p[0] === 'corpus' && p[1] === 'cards') await window.CorpusUI.cards(ctx, p[2]);
     else if (p[0] === 'corpus') await window.CorpusUI.home(ctx);
     else if (p[0] === 'lesson') await viewLesson(p[1] || '302', p[2], p[3]);
     else window.SiteViews.today(ctx);
