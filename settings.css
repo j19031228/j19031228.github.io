@@ -79,7 +79,7 @@ html[data-font="large"] .reading-article{font-size:18px}
 html[data-font="small"] .reading-article{font-size:15px}
 
 /* 深色主题：首页/日历文字补丁 */
-html[data-theme="dark"] .topbar{background:#1b1e29}
+html[data-theme="dark"] .topbar{background:color-mix(in srgb,var(--brand) 20%,#12141b)}
 html[data-theme="dark"] .topnav a.on{color:#fff}
 html[data-theme="dark"] .topnav a.on::after{background:var(--brand)}
 html[data-theme="dark"] .calendar-head h2,
@@ -191,3 +191,6 @@ html[data-theme="dark"] .settings-btn:hover{background:color-mix(in srgb,var(--b
   .settings-seg{flex-wrap:wrap}
   .settings-seg button{min-width:52px}
 }
+
+html[data-theme="dark"] .topnav a.on{background:color-mix(in srgb,var(--brand) 32%,#12141b)}
+html[data-theme="dark"] .topnav a:hover{background:color-mix(in srgb,var(--brand) 16%,#12141b)}
