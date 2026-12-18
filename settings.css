@@ -167,3 +167,15 @@ html[data-theme="dark"] .outline-rail-category:hover,
 html[data-theme="dark"] .outline-rail-category.on{background:#222634;color:color-mix(in srgb,var(--brand) 70%,#fff)}
 html[data-theme="dark"] .stage-badge{background:#222634;color:color-mix(in srgb,var(--brand) 70%,#fff)}
 html[data-theme="dark"] .training-toggle,.training-heading,.unit-chevron{color:#b9c0cf}
+
+/* 主题色贯通到各子模块（听写/学习/练习）的独立品牌变量 */
+html[data-accent]{--corpus-brand:var(--brand);--corpus-brand-dark:var(--brand-d);--corpus-brand-soft:var(--brand-l);--study-brand:var(--brand);--wd-brand:var(--brand);--wd-brand-d:var(--brand-d);--wd-l:var(--brand-l)}
+
+/* 深色：子模块变量 + 主题浅色底改为由主题色派生（避免残留紫色） */
+html[data-theme="dark"]{
+  --corpus-ink:#e6e9f2;--corpus-muted:#8b93a4;--corpus-surface:#1b1e27;
+  --study-ink:#e6e9f2;--study-muted:#8b93a4;--study-bg:#12141b;
+  --brand-l:color-mix(in srgb,var(--brand) 22%,#12141b);
+}
+html[data-theme="dark"] .settings-btn{background:color-mix(in srgb,var(--brand) 20%,#12141b)!important;border-color:color-mix(in srgb,var(--brand) 35%,#12141b)!important;color:#eef1f7!important}
+html[data-theme="dark"] .settings-btn:hover{background:color-mix(in srgb,var(--brand) 30%,#12141b)!important}
