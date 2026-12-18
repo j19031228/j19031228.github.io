@@ -214,7 +214,15 @@
       audio.controls = false; audio.autoplay = true;
       const once = make('button', 'listen-once', '▶ 播放录音（只播一次）'); once.type = 'button';
       once.onclick = () => { if (once.disabled) return; once.disabled = true; once.textContent = '播放中…'; audio.play().catch(() => { once.disabled = false; once.textContent = '▶ 播放录音（只播一次）'; }); };
-      audio.addEventListener('ended', () => { once.disabled = true; once.textContent = '录音已播放完毕'; });
+      audio.addEventListener('ended', () => {
+        once.disabled = true; once.textContent = '录音已播放完毕';
+        if (!isExam() || isSubmitted()) return;
+        const next = active.state.pageIndex + 1;
+        if (next < active.data.pages.length) {
+          active.autoListen = true;
+          changePage(1);
+        }
+      });
       box.appendChild(once);
       audio.addEventListener('play', () => { once.disabled = true; once.textContent = '播放中…'; });
     }
@@ -433,7 +441,10 @@
     });
     selects.forEach(sel => {
       sel.classList.add('match-drop');
-      sel.addEventListener('focus', () => { $$('.match-drop-active', box).forEach(x => x.classList.remove('match-drop-active')); sel.classList.add('match-drop-active'); });
+      const activate = () => { $$('.match-drop-active', box).forEach(x => x.classList.remove('match-drop-active')); sel.classList.add('match-drop-active'); };
+      sel.addEventListener('focus', activate);
+      // 考试模式：真机考没有下拉选项，点空格只高亮，然后用拖拽/点选项填入
+      sel.addEventListener('mousedown', e => { if (isExam() && !isSubmitted()) { e.preventDefault(); activate(); } });
       sel.addEventListener('dragover', e => { e.preventDefault(); sel.classList.add('drag-over'); });
       sel.addEventListener('dragleave', () => sel.classList.remove('drag-over'));
       sel.addEventListener('drop', e => { e.preventDefault(); sel.classList.remove('drag-over'); const L = e.dataTransfer.getData('text/plain'); if (L) { sel.value = L; sel.dispatchEvent(new Event('input', { bubbles: true })); } });
