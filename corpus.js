@@ -614,6 +614,7 @@
         old.lastOk = ok; old.lastAt = Date.now(); old.lastDay = dayKey(new Date());
         db.words[key] = old; save();
         idx++; revealed = false; marked = false; render();
+        if (dir === 'en2cn' && idx < pool.length) { try { audioFor(pool[idx], true); } catch (e) {} }
       };
       if (!revealed) {
         actions.appendChild(button('corpus-btn danger', '不认识', () => { revealed = true; render(); }));
