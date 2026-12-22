@@ -613,7 +613,7 @@
         counter.textContent = `${pool.length} / ${pool.length}`;
         actions.appendChild(button('corpus-btn primary', '再来一组', () => { idx = 0; known = 0; revealed = false; marked = false; persistCard(); render(); }));
         actions.appendChild(button('corpus-btn secondary', '返回词库', () => ctx.navTo('#/corpus')));
-        actions.appendChild(button('corpus-btn secondary', '← 上一个', prevCard));
+        actions.insertBefore(button('corpus-btn secondary', '← 上一个', prevCard), actions.firstChild);
         return;
       }
       const w = pool[idx];
@@ -654,7 +654,7 @@
         actions.appendChild(button('corpus-btn secondary', '不认识', () => mark(false)));
         actions.appendChild(button('corpus-btn primary', '认识', () => mark(true)));
       }
-      if (idx > 0) actions.appendChild(button('corpus-btn secondary', '← 上一个', prevCard));
+      if (idx > 0) actions.insertBefore(button('corpus-btn secondary', '← 上一个', prevCard), actions.firstChild);
     }
     render();
   }
