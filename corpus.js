@@ -577,6 +577,22 @@
       save();
     };
 
+    // 上一个：回退一张，并撤销上一次"认识/不认识"记的那条（内存栈，刷新后只回退不撤销）
+    let undoStack = [];
+    function prevCard() {
+      if (idx <= 0) return;
+      idx--;
+      const snap = undoStack.length ? undoStack[undoStack.length - 1] : null;
+      if (snap && snap.idx === idx) {
+        undoStack.pop();
+        if (snap.prev) db.words[snap.key] = snap.prev; else delete db.words[snap.key];
+        known = Math.max(0, known - snap.addKnown);
+        save();
+      }
+      revealed = false; marked = false; persistCard(); render();
+      try { audioFor(pool[idx], true); } catch (e) {}
+    }
+
     const bar = mk('div', 'card-bar');
     const seg = mk('div', 'card-dir');
     [['en2cn', '英 → 中'], ['cn2en', '中 → 英']].forEach(([d, label]) => {
@@ -597,6 +613,7 @@
         counter.textContent = `${pool.length} / ${pool.length}`;
         actions.appendChild(button('corpus-btn primary', '再来一组', () => { idx = 0; known = 0; revealed = false; marked = false; persistCard(); render(); }));
         actions.appendChild(button('corpus-btn secondary', '返回词库', () => ctx.navTo('#/corpus')));
+        actions.appendChild(button('corpus-btn secondary', '← 上一个', prevCard));
         return;
       }
       const w = pool[idx];
@@ -620,6 +637,7 @@
         if (marked) return;
         marked = true; known += ok ? 1 : 0;
         const key = String(w.contentId), old = db.words[key] || { attempts: 0, correct: 0, wrong: 0 };
+        undoStack.push({ idx, key, prev: db.words[key] ? Object.assign({}, db.words[key]) : null, addKnown: ok ? 1 : 0 });
         old.attempts = (old.attempts || 0) + 1;
         if (ok) old.correct = (old.correct || 0) + 1; else old.wrong = (old.wrong || 0) + 1;
         const st = ok ? (revealed ? 2 : 3) : 1;
@@ -636,6 +654,7 @@
         actions.appendChild(button('corpus-btn secondary', '不认识', () => mark(false)));
         actions.appendChild(button('corpus-btn primary', '认识', () => mark(true)));
       }
+      if (idx > 0) actions.appendChild(button('corpus-btn secondary', '← 上一个', prevCard));
     }
     render();
   }
