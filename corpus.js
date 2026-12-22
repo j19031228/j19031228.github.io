@@ -19,8 +19,8 @@
   function load() {
     try {
       const value = JSON.parse(localStorage.getItem(KEY) || '{}');
-      return { words: value.words || {}, sessions: value.sessions || [], active: value.active || null, settings: { seconds: Number(value.settings?.seconds) || 10, listMode: value.settings?.listMode || 'both' } };
-    } catch { return { words: {}, sessions: [], active: null, settings: { seconds: 10, listMode: 'both' } }; }
+      return { words: value.words || {}, sessions: value.sessions || [], active: value.active || null, cardStates: value.cardStates || (value.cardState ? { [value.cardState.letter || 'all']: value.cardState } : {}), settings: { seconds: Number(value.settings?.seconds) || 10, listMode: value.settings?.listMode || 'both' } };
+    } catch { return { words: {}, sessions: [], active: null, cardStates: {}, settings: { seconds: 10, listMode: 'both' } }; }
   }
   function save() { localStorage.setItem(KEY, JSON.stringify(db)); }
   function reload() { db = load(); return db; }
@@ -564,13 +564,23 @@
     page.appendChild(chips);
 
     let pool = manifest.words.filter(w => !L || norm(w.title).startsWith(L.toLowerCase())).sort((a, b) => norm(a.title).localeCompare(norm(b.title)));
-    let dir = 'en2cn'; // en2cn 看英文想中文 / cn2en 看中文想英文
-    let idx = 0, revealed = false, known = 0, marked = false;
+    // 进度续接：每组（全部 / 各字母）各记各的位置，按上次停的那个词(contentId)找回下标
+    const CARD_KEY = L || 'all';
+    const savedCard = db.cardStates[CARD_KEY] || null;
+    let dir = savedCard?.dir === 'cn2en' ? 'cn2en' : 'en2cn'; // en2cn 看英文想中文 / cn2en 看中文想英文
+    let idx = 0;
+    if (savedCard && savedCard.done) idx = pool.length;
+    else if (savedCard && savedCard.id != null) { const i = pool.findIndex(w => w.contentId === Number(savedCard.id)); idx = i >= 0 ? i : 0; }
+    let revealed = false, known = Number(savedCard?.known) || 0, marked = false;
+    const persistCard = () => {
+      db.cardStates[CARD_KEY] = { letter: L, dir, id: idx < pool.length ? pool[idx].contentId : null, known, done: idx >= pool.length };
+      save();
+    };
 
     const bar = mk('div', 'card-bar');
     const seg = mk('div', 'card-dir');
     [['en2cn', '英 → 中'], ['cn2en', '中 → 英']].forEach(([d, label]) => {
-      const b = button(d === dir ? 'on' : '', label, () => { dir = d; revealed = false; marked = false; render(); });
+      const b = button(d === dir ? 'on' : '', label, () => { dir = d; revealed = false; marked = false; persistCard(); render(); });
       seg.appendChild(b);
     });
     const counter = mk('span', 'ct-count');
@@ -585,7 +595,7 @@
       if (idx >= pool.length) {
         box.appendChild(mk('div', 'card-end', `本组完成：${pool.length} 词，不认识 ${pool.length - known} 个`));
         counter.textContent = `${pool.length} / ${pool.length}`;
-        actions.appendChild(button('corpus-btn primary', '再来一组', () => { idx = 0; known = 0; revealed = false; marked = false; render(); }));
+        actions.appendChild(button('corpus-btn primary', '再来一组', () => { idx = 0; known = 0; revealed = false; marked = false; persistCard(); render(); }));
         actions.appendChild(button('corpus-btn secondary', '返回词库', () => ctx.navTo('#/corpus')));
         return;
       }
@@ -616,7 +626,7 @@
         old.star = Math.min(3, Math.max(Number.isInteger(old.star) ? old.star : 0, st));
         old.lastOk = ok; old.lastAt = Date.now(); old.lastDay = dayKey(new Date());
         db.words[key] = old; save();
-        idx++; revealed = false; marked = false; render();
+        idx++; revealed = false; marked = false; persistCard(); render();
         if (idx < pool.length) { try { audioFor(pool[idx], true); } catch (e) {} }
       };
       if (!revealed) {
