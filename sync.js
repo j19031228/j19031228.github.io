@@ -14,6 +14,7 @@
     'Content-Type': 'application/json'
   };
   const SKIP = new Set(['bcz.sync.lastPull', 'bcz.sync.device']);
+  const SYNCED = (k) => { const s = String(k); return !SKIP.has(s) && !s.endsWith('.__t') && (s.startsWith('bcz.') || s.startsWith('ielts.')); };
 
   const device = (() => {
     let d = localStorage.getItem('bcz.sync.device');
@@ -48,6 +49,8 @@
         document.dispatchEvent(new CustomEvent('bcz-sync-pulled', { detail: { changed } }));
         // 让各模块重新读一次数据
         if (window.StudyStore && window.StudyStore.reload) window.StudyStore.reload();
+        // 外观设置（主题/主题色/字号）也跟着生效
+        try { if (window.IELTS_SETTINGS) { window.IELTS_SETTINGS.applyTheme(); window.IELTS_SETTINGS.applyFontScale(); } } catch (e) {}
       }
     } catch (e) {
       console.warn('[sync] pull failed', e.message);
@@ -88,7 +91,7 @@
   const rawSet = Storage.prototype.setItem;
   Storage.prototype.setItem = function (k, v) {
     try {
-      if (!SKIP.has(k) && !String(k).endsWith('.__t') && String(k).startsWith('bcz.')) {
+      if (SYNCED(k)) {
         dirty.add(k);
         schedule();
       }

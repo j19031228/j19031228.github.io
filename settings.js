@@ -32,7 +32,7 @@
   }
 
   window.IELTS_SETTINGS = {
-    read, write, applyTheme, corpusSeconds, studyMode,
+    read, write, applyTheme, applyFontScale, corpusSeconds, studyMode,
     star3: () => read().star3, star2: () => read().star2
   };
 
