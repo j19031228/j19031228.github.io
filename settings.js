@@ -13,8 +13,10 @@
     return t === 'dark' ? 'dark' : 'light';
   }
   function applyTheme() {
+    const accent = read().accent || 'indigo';
     document.documentElement.setAttribute('data-theme', resolvedTheme());
-    document.documentElement.setAttribute('data-accent', read().accent || 'indigo');
+    document.documentElement.setAttribute('data-accent', accent);
+    if (window.__setFavicon) window.__setFavicon(accent);
   }
   function corpusSeconds(v) {
     try {
