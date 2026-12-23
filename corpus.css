@@ -137,3 +137,4 @@ html[data-theme="dark"] .cl-act{background:#1b1e27;color:#8fe0b6;border-color:va
 html[data-theme="dark"] .cl-act.cl-unmark{color:#8b93a4}
 html[data-theme="dark"] .cl-word{color:#e9ecf4}
 @media(max-width:700px){.cl-word{font-size:17px}.cl-act{padding:0 12px;font-size:12px;min-height:34px}.cl-row{padding:12px 2px}}
+.cl-more{padding:18px 0 28px;text-align:center;font-size:13px;color:var(--corpus-muted);min-height:18px}

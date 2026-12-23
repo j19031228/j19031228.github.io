@@ -14,6 +14,7 @@
   let loadPromise = null;
   let db = load();
   let runtime = null;
+  let cardsCleanup = null;
   let homeState = { scope: 'recommend', search: '', shown: 100 };
 
   function load() {
@@ -430,6 +431,7 @@
     document.removeEventListener('keydown', keyHandler); runtime = null;
     document.body.classList.remove('corpus-study-mode');
     document.querySelectorAll('.cl-toast').forEach(x => x.remove());
+    if (cardsCleanup) { try { cardsCleanup(); } catch (e) {} cardsCleanup = null; }
   }
   async function todaySummary() { await ensureData(); reload(); return stats(); }
   async function recordStats() { await ensureData(); reload(); return stats(); }
@@ -664,35 +666,93 @@
       else { delete old.proficient; delete old.profAt; }
       db.words[key] = old; save();
     }
+    const LIST_CHUNK = 60;
+    let listItems = [], listShown = 0, listObserver = null, listSentinel = null, listGen = 0;
+    function listOnScroll() {
+      if (view !== 'list' || !listSentinel || listShown >= listItems.length) return;
+      const r = listSentinel.getBoundingClientRect();
+      if (r.top < window.innerHeight + 800) appendListChunk();
+    }
+    window.addEventListener('scroll', listOnScroll, { passive: true });
+    cardsCleanup = () => {
+      if (listObserver) { listObserver.disconnect(); listObserver = null; }
+      window.removeEventListener('scroll', listOnScroll);
+    };
+
     function removeRowAnimated(row, after) {
       if (row && !row.classList.contains('cl-out')) row.classList.add('cl-out');
       setTimeout(after, 280);
     }
-    function afterRemove(row) {
+    function afterRemove(row, w, gen) {
       removeRowAnimated(row, () => {
+        if (gen !== listGen) return;
         row.remove();
-        const n = listWrap.querySelectorAll('.cl-row').length;
+        const at = listItems.indexOf(w);
+        if (at >= 0) { listItems.splice(at, 1); if (at < listShown) listShown--; }
+        const n = listItems.length;
         counter.textContent = `${L || '全部'}${profOnly ? ' · 熟练' : ''} · ${n} 词`;
-        if (!n) render();
+        if (!n) { render(); return; }
+        if (listSentinel) listSentinel.textContent = listShown >= listItems.length ? `— 已全部显示 ${listItems.length} 词 —` : '';
       });
     }
-    function markProf(w, row) {
+    function markProf(w, row, gen) {
       setProf(w, true); updateChips();
-      afterRemove(row);
+      afterRemove(row, w, gen);
       toast(`「${w.title}」已加入熟练`, () => { setProf(w, false); render(); });
     }
-    function unmarkProf(w, row) {
+    function unmarkProf(w, row, gen) {
       setProf(w, false); updateChips();
-      afterRemove(row);
+      afterRemove(row, w, gen);
       toast(`「${w.title}」已移出熟练`, () => { setProf(w, true); render(); });
     }
 
+    function buildRow(w, gen) {
+      const row = mk('article', 'cl-row');
+      const main = mk('div', 'cl-main');
+      const head = mk('div', 'cl-head');
+      head.appendChild(mk('strong', 'cl-word', w.title));
+      if (w.phonetic) head.appendChild(mk('span', 'corpus-phonetic', w.phonetic));
+      const play = button('corpus-word-play cl-play', '', () => {
+        $$('.cl-play.playing', listWrap).forEach(x => x.classList.remove('playing'));
+        play.classList.add('playing');
+        const a = audioFor(w, true);
+        a.onended = () => play.classList.remove('playing');
+      }, `播放 ${w.title} 的发音`);
+      play.appendChild(icon('play'));
+      head.appendChild(play);
+      main.appendChild(head);
+      main.appendChild(mk('p', 'cl-meaning', meaning(w)));
+      row.appendChild(main);
+      row.appendChild(profOnly
+        ? button('cl-act cl-unmark', '移出', () => unmarkProf(w, row, gen), `把 ${w.title} 移出熟练`)
+        : button('cl-act', '✓ 熟练', () => markProf(w, row, gen), `把 ${w.title} 标记为熟练`));
+      return row;
+    }
+    function appendListChunk() {
+      if (!listSentinel) return;
+      if (listShown >= listItems.length) {
+        listSentinel.textContent = `— 已全部显示 ${listItems.length} 词 —`;
+        if (listObserver) { listObserver.disconnect(); listObserver = null; }
+        return;
+      }
+      const end = Math.min(listItems.length, listShown + LIST_CHUNK);
+      const frag = document.createDocumentFragment();
+      for (let i = listShown; i < end; i++) frag.appendChild(buildRow(listItems[i], listGen));
+      listShown = end;
+      listWrap.insertBefore(frag, listSentinel);
+      listSentinel.textContent = listShown >= listItems.length ? `— 已全部显示 ${listItems.length} 词 —` : '';
+      if (listShown >= listItems.length && listObserver) { listObserver.disconnect(); listObserver = null; }
+    }
+
     function renderList() {
+      if (listObserver) { listObserver.disconnect(); listObserver = null; }
       listWrap.innerHTML = '';
-      const items = pool.filter(w => profOnly ? isProf(w) : !isProf(w));
+      listSentinel = null; listShown = 0;
+      listGen++;
+      listItems = pool.filter(w => profOnly ? isProf(w) : !isProf(w));
       const scope = `${L || '全部'}${profOnly ? ' · 熟练' : ''}`;
-      counter.textContent = `${scope} · ${items.length} 词`;
-      if (!items.length) {
+      counter.textContent = `${scope} · ${listItems.length} 词`;
+      if (!listItems.length) {
         let msg;
         if (profOnly) msg = '还没有标记为熟练的单词（在普通列表里点右侧 ✓）。';
         else if (pool.length) msg = '本组单词都已标记为熟练。';
@@ -700,28 +760,20 @@
         listWrap.appendChild(mk('div', 'corpus-empty', msg));
         return;
       }
-      items.forEach(w => {
-        const row = mk('article', 'cl-row');
-        const main = mk('div', 'cl-main');
-        const head = mk('div', 'cl-head');
-        head.appendChild(mk('strong', 'cl-word', w.title));
-        if (w.phonetic) head.appendChild(mk('span', 'corpus-phonetic', w.phonetic));
-        const play = button('corpus-word-play cl-play', '', () => {
-          $$('.cl-play.playing', listWrap).forEach(x => x.classList.remove('playing'));
-          play.classList.add('playing');
-          const a = audioFor(w, true);
-          a.onended = () => play.classList.remove('playing');
-        }, `播放 ${w.title} 的发音`);
-        play.appendChild(icon('play'));
-        head.appendChild(play);
-        main.appendChild(head);
-        main.appendChild(mk('p', 'cl-meaning', meaning(w)));
-        row.appendChild(main);
-        row.appendChild(profOnly
-          ? button('cl-act cl-unmark', '移出', () => unmarkProf(w, row), `把 ${w.title} 移出熟练`)
-          : button('cl-act', '✓ 熟练', () => markProf(w, row), `把 ${w.title} 标记为熟练`));
-        listWrap.appendChild(row);
-      });
+      listSentinel = mk('div', 'cl-more', '');
+      listSentinel.onclick = appendListChunk;
+      listWrap.appendChild(listSentinel);
+      appendListChunk();
+      if (listShown < listItems.length) {
+        if ('IntersectionObserver' in window) {
+          listObserver = new IntersectionObserver(entries => {
+            if (entries.some(e => e.isIntersecting)) appendListChunk();
+          }, { rootMargin: '800px 0px' });
+          listObserver.observe(listSentinel);
+        } else {
+          listSentinel.textContent = '点击加载更多';
+        }
+      }
     }
 
     function renderCard() {
