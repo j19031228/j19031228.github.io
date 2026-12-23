@@ -429,6 +429,7 @@
     if (runtime?.audio) { runtime.audio.pause(); runtime.audio.src = ''; }
     document.removeEventListener('keydown', keyHandler); runtime = null;
     document.body.classList.remove('corpus-study-mode');
+    document.querySelectorAll('.cl-toast').forEach(x => x.remove());
   }
   async function todaySummary() { await ensureData(); reload(); return stats(); }
   async function recordStats() { await ensureData(); reload(); return stats(); }
@@ -551,17 +552,44 @@
     nav.appendChild(mk('strong', '', '单词卡'));
     page.appendChild(nav); ctx.app.appendChild(page);
 
-    const counts = {}; let allCount = 0;
-    manifest.words.forEach(w => { const c = String(w.title || '').trim().charAt(0).toUpperCase(); if (/[A-Z]/.test(c)) counts[c] = (counts[c] || 0) + 1; }); allCount = manifest.words.length;
+    // 视图（卡片 / 列表）与「只看熟练」开关按设备记忆，不进云同步
+    let view = 'card';
+    try { view = localStorage.getItem('ui.cardsView') === 'list' ? 'list' : 'card'; } catch (e) {}
+    let profOnly = false;
+    try { profOnly = localStorage.getItem('ui.cardsProfOnly') === '1'; } catch (e) {}
+    const isProf = w => !!(db.words[String(w.contentId)] || {}).proficient;
+    const letterOf = w => String(w.title || '').trim().charAt(0).toUpperCase();
+
+    const chipEls = {}; const letterTotal = {};
+    manifest.words.forEach(w => { const c = letterOf(w); if (/[A-Z]/.test(c)) letterTotal[c] = (letterTotal[c] || 0) + 1; });
     const chips = mk('div', 'ct-letters');
-    const allBtn = button(`ct-letter${!L ? ' on' : ''}`, `全部 ${allCount}`, () => ctx.navTo('#/corpus/cards'));
-    chips.appendChild(allBtn);
+    const allBtn = button(`ct-letter${!L ? ' on' : ''}`, '', () => ctx.navTo('#/corpus/cards'));
+    allBtn.title = '全部字母'; chips.appendChild(allBtn); chipEls.all = allBtn;
     'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(c => {
-      const b = button(`ct-letter${c === L ? ' on' : ''}`, `${c}${counts[c] ? ' ' + counts[c] : ''}`, () => ctx.navTo(`#/corpus/cards/${c.toLowerCase()}`));
-      if (!counts[c]) b.disabled = true;
-      chips.appendChild(b);
+      const b = button(`ct-letter${c === L ? ' on' : ''}`, '', () => ctx.navTo(`#/corpus/cards/${c.toLowerCase()}`));
+      if (!letterTotal[c]) b.disabled = true;
+      chips.appendChild(b); chipEls[c] = b;
     });
+    const profBtn = button('ct-letter ct-prof', '', () => {
+      profOnly = !profOnly;
+      try { localStorage.setItem('ui.cardsProfOnly', profOnly ? '1' : '0'); } catch (e) {}
+      render();
+    });
+    profBtn.title = '只看已标记为熟练的单词（可与字母同时生效）';
+    chips.appendChild(profBtn);
     page.appendChild(chips);
+    function updateChips() {
+      const rem = {}; let total = 0, profTotal = 0;
+      manifest.words.forEach(w => {
+        const c = letterOf(w);
+        if (isProf(w)) profTotal++; else { total++; if (/[A-Z]/.test(c)) rem[c] = (rem[c] || 0) + 1; }
+      });
+      allBtn.textContent = `全部 ${total}`;
+      'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(c => { chipEls[c].textContent = `${c}${rem[c] ? ' ' + rem[c] : ''}`; });
+      profBtn.textContent = `✓ 熟练 ${profTotal}`;
+      profBtn.classList.toggle('on', profOnly);
+      profBtn.style.display = view === 'list' ? '' : 'none';
+    }
 
     let pool = manifest.words.filter(w => !L || norm(w.title).startsWith(L.toLowerCase())).sort((a, b) => norm(a.title).localeCompare(norm(b.title)));
     // 进度续接：每组（全部 / 各字母）各记各的位置，按上次停的那个词(contentId)找回下标
@@ -594,18 +622,109 @@
     }
 
     const bar = mk('div', 'card-bar');
+    const viewSeg = mk('div', 'card-dir card-view-seg');
+    const vBtns = {};
+    [['card', '卡片'], ['list', '列表']].forEach(([v, label]) => {
+      const b = button(v === view ? 'on' : '', label, () => {
+        if (view === v) return;
+        view = v;
+        try { localStorage.setItem('ui.cardsView', v); } catch (e) {}
+        render();
+      });
+      b.title = v === 'list' ? '一行一个的列表模式（可标记熟练）' : '翻卡模式';
+      vBtns[v] = b; viewSeg.appendChild(b);
+    });
     const seg = mk('div', 'card-dir');
     [['en2cn', '英 → 中'], ['cn2en', '中 → 英']].forEach(([d, label]) => {
       const b = button(d === dir ? 'on' : '', label, () => { dir = d; revealed = false; marked = false; persistCard(); render(); });
       seg.appendChild(b);
     });
     const counter = mk('span', 'ct-count');
-    bar.append(seg, counter); page.appendChild(bar);
+    bar.append(viewSeg, seg, counter); page.appendChild(bar);
 
     const box = mk('div', 'card-box'); page.appendChild(box);
     const actions = mk('div', 'card-actions'); page.appendChild(actions);
+    const listWrap = mk('div', 'cl-list'); page.appendChild(listWrap);
 
-    function render() {
+    /* ---- 列表模式：熟练标记 ---- */
+    let toastEl = null, toastTimer = null;
+    function hideToast() { clearTimeout(toastTimer); if (toastEl) { toastEl.remove(); toastEl = null; } }
+    function toast(text, undo) {
+      hideToast();
+      toastEl = mk('div', 'cl-toast');
+      toastEl.appendChild(mk('span', '', text));
+      if (undo) toastEl.appendChild(button('cl-undo', '撤销', () => { hideToast(); undo(); }));
+      document.body.appendChild(toastEl);
+      toastTimer = setTimeout(hideToast, 4000);
+    }
+    function setProf(w, on) {
+      const key = String(w.contentId);
+      const old = db.words[key] || { attempts: 0, correct: 0, wrong: 0 };
+      if (on) { old.proficient = true; old.profAt = Date.now(); }
+      else { delete old.proficient; delete old.profAt; }
+      db.words[key] = old; save();
+    }
+    function removeRowAnimated(row, after) {
+      if (row && !row.classList.contains('cl-out')) row.classList.add('cl-out');
+      setTimeout(after, 280);
+    }
+    function afterRemove(row) {
+      removeRowAnimated(row, () => {
+        row.remove();
+        const n = listWrap.querySelectorAll('.cl-row').length;
+        counter.textContent = `${L || '全部'}${profOnly ? ' · 熟练' : ''} · ${n} 词`;
+        if (!n) render();
+      });
+    }
+    function markProf(w, row) {
+      setProf(w, true); updateChips();
+      afterRemove(row);
+      toast(`「${w.title}」已加入熟练`, () => { setProf(w, false); render(); });
+    }
+    function unmarkProf(w, row) {
+      setProf(w, false); updateChips();
+      afterRemove(row);
+      toast(`「${w.title}」已移出熟练`, () => { setProf(w, true); render(); });
+    }
+
+    function renderList() {
+      listWrap.innerHTML = '';
+      const items = pool.filter(w => profOnly ? isProf(w) : !isProf(w));
+      const scope = `${L || '全部'}${profOnly ? ' · 熟练' : ''}`;
+      counter.textContent = `${scope} · ${items.length} 词`;
+      if (!items.length) {
+        let msg;
+        if (profOnly) msg = '还没有标记为熟练的单词（在普通列表里点右侧 ✓）。';
+        else if (pool.length) msg = '本组单词都已标记为熟练。';
+        else msg = '这个字母暂时没有单词。';
+        listWrap.appendChild(mk('div', 'corpus-empty', msg));
+        return;
+      }
+      items.forEach(w => {
+        const row = mk('article', 'cl-row');
+        const main = mk('div', 'cl-main');
+        const head = mk('div', 'cl-head');
+        head.appendChild(mk('strong', 'cl-word', w.title));
+        if (w.phonetic) head.appendChild(mk('span', 'corpus-phonetic', w.phonetic));
+        const play = button('corpus-word-play cl-play', '', () => {
+          $$('.cl-play.playing', listWrap).forEach(x => x.classList.remove('playing'));
+          play.classList.add('playing');
+          const a = audioFor(w, true);
+          a.onended = () => play.classList.remove('playing');
+        }, `播放 ${w.title} 的发音`);
+        play.appendChild(icon('play'));
+        head.appendChild(play);
+        main.appendChild(head);
+        main.appendChild(mk('p', 'cl-meaning', meaning(w)));
+        row.appendChild(main);
+        row.appendChild(profOnly
+          ? button('cl-act cl-unmark', '移出', () => unmarkProf(w, row), `把 ${w.title} 移出熟练`)
+          : button('cl-act', '✓ 熟练', () => markProf(w, row), `把 ${w.title} 标记为熟练`));
+        listWrap.appendChild(row);
+      });
+    }
+
+    function renderCard() {
       box.innerHTML = ''; actions.innerHTML = '';
       if (!pool.length) { box.appendChild(mk('div', 'corpus-empty', '这个字母暂时没有单词。')); counter.textContent = ''; return; }
       if (idx >= pool.length) {
@@ -655,6 +774,18 @@
         actions.appendChild(button('corpus-btn primary', '认识', () => mark(true)));
       }
       if (idx > 0) actions.insertBefore(button('corpus-btn secondary', '← 上一个', prevCard), actions.firstChild);
+    }
+
+    function render() {
+      vBtns.card.classList.toggle('on', view === 'card');
+      vBtns.list.classList.toggle('on', view === 'list');
+      seg.style.display = view === 'card' ? '' : 'none';
+      box.style.display = view === 'card' ? '' : 'none';
+      actions.style.display = view === 'card' ? '' : 'none';
+      listWrap.style.display = view === 'list' ? '' : 'none';
+      updateChips();
+      if (view === 'list') { renderList(); return; }
+      renderCard();
     }
     render();
   }

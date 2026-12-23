@@ -113,3 +113,27 @@ html[data-theme="dark"] .corpus-search-btn{background:rgba(255,255,255,.06)}
 .corpus-btn.danger{background:rgba(216,59,75,.1);color:#d83b4b;border:1px solid rgba(216,59,75,.35)}
 html[data-theme="dark"] .card-box{background:#1b1e27}
 html[data-theme="dark"] .card-word,html[data-theme="dark"] .card-answer{color:#e9ecf4}
+
+/* ===== 单词卡 · 列表模式 + 熟练分类 ===== */
+.card-bar{flex-wrap:wrap}
+.card-bar .ct-count{margin-left:auto}
+.ct-letter.ct-prof.on{background:var(--corpus-success);border-color:var(--corpus-success);color:#fff}
+.cl-list{display:flex;flex-direction:column;border-top:1px solid var(--corpus-line);margin-top:4px}
+.cl-row{display:flex;align-items:center;gap:12px;padding:13px 4px;border-bottom:1px solid var(--corpus-line);max-height:170px;content-visibility:auto;contain-intrinsic-size:auto 64px;overflow:hidden;transition:opacity .26s ease,transform .26s ease,max-height .28s ease,padding .28s ease,border-color .28s ease}
+.cl-row.cl-out{opacity:0;transform:translateX(28px);max-height:0;padding-top:0;padding-bottom:0;border-bottom-color:transparent}
+.cl-main{min-width:0;flex:1}
+.cl-head{display:flex;align-items:center;gap:10px;min-width:0}
+.cl-word{font-size:19px;font-weight:700;color:var(--corpus-ink);overflow-wrap:anywhere}
+.cl-head .corpus-word-play{width:36px;height:36px;flex:0 0 36px}
+.cl-meaning{margin:3px 0 0;font-size:14px;color:var(--corpus-muted);line-height:1.55}
+.cl-act{flex:0 0 auto;min-height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--corpus-line);background:#fff;color:var(--corpus-success);font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .18s,border-color .18s,transform .18s}
+.cl-act:hover{border-color:var(--corpus-success);background:rgba(40,155,106,.08)}
+.cl-act:active{transform:scale(.96)}
+.cl-act.cl-unmark{color:var(--corpus-muted)}
+.cl-act.cl-unmark:hover{border-color:var(--corpus-line);background:var(--brand-l)}
+.cl-toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;background:rgba(25,27,36,.92);color:#fff;font-size:14px;padding:10px 16px;border-radius:12px;z-index:300;box-shadow:0 10px 28px rgba(0,0,0,.25);max-width:calc(100vw - 24px)}
+.cl-undo{color:#a9b0ff;background:none;border:0;font-size:14px;font-weight:700;cursor:pointer;padding:0 2px}
+html[data-theme="dark"] .cl-act{background:#1b1e27;color:#8fe0b6;border-color:var(--line)}
+html[data-theme="dark"] .cl-act.cl-unmark{color:#8b93a4}
+html[data-theme="dark"] .cl-word{color:#e9ecf4}
+@media(max-width:700px){.cl-word{font-size:17px}.cl-act{padding:0 12px;font-size:12px;min-height:34px}.cl-row{padding:12px 2px}}
