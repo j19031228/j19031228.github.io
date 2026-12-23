@@ -550,7 +550,11 @@
     try { return await buildCardsPage(ctx, letter); } catch (e) { console.error('[cards] render failed', e); return errorView(ctx, e); }
   }
   async function buildCardsPage(ctx, letter) {
-    const L = String(letter || '').toUpperCase().replace(/[^A-Z]/g, '');
+    const RAW = String(letter || '').toLowerCase();
+    const isOther = RAW === 'other';
+    const L = isOther ? '' : RAW.toUpperCase().replace(/[^A-Z]/g, '');
+    const SCOPE_NAME = isOther ? '其他' : (L || '全部');
+    const isOtherWord = w => !/^[a-zA-Z]/.test(String(w.title || '').trim());
     const page = mk('div', 'corpus-home wrap card-page');
     const nav = mk('div', 'corpus-navbar');
     nav.appendChild(button('corpus-icon-btn', '', () => ctx.navTo('#/corpus'), '返回词库')); nav.firstChild.appendChild(icon('back'));
@@ -563,35 +567,40 @@
     let profOnly = false;
     try { profOnly = localStorage.getItem('ui.cardsProfOnly') === '1'; } catch (e) {}
     const isProf = w => !!(db.words[String(w.contentId)] || {}).proficient;
-    const letterOf = w => String(w.title || '').trim().charAt(0).toUpperCase();
+    const letterOf = w => { const ch = String(w.title || '').trim().charAt(0).toUpperCase(); return /[A-Z]/.test(ch) ? ch : '#'; };
 
     const chipEls = {}; const letterTotal = {};
-    manifest.words.forEach(w => { const c = letterOf(w); if (/[A-Z]/.test(c)) letterTotal[c] = (letterTotal[c] || 0) + 1; });
+    manifest.words.forEach(w => { const c = letterOf(w); letterTotal[c] = (letterTotal[c] || 0) + 1; });
     const chips = mk('div', 'ct-letters');
-    const allBtn = button(`ct-letter${!L ? ' on' : ''}`, '', () => ctx.navTo('#/corpus/cards'));
+    const allBtn = button(`ct-letter${!L && !isOther ? ' on' : ''}`, '', () => ctx.navTo('#/corpus/cards'));
     allBtn.title = '全部字母'; chips.appendChild(allBtn); chipEls.all = allBtn;
     'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(c => {
       const b = button(`ct-letter${c === L ? ' on' : ''}`, '', () => ctx.navTo(`#/corpus/cards/${c.toLowerCase()}`));
       if (!letterTotal[c]) b.disabled = true;
       chips.appendChild(b); chipEls[c] = b;
     });
+    const otherBtn = button(`ct-letter${isOther ? ' on' : ''}`, '', () => ctx.navTo('#/corpus/cards/other'));
+    otherBtn.title = '非字母开头的单词（数字、符号等）';
+    if (!letterTotal['#']) otherBtn.disabled = true;
+    chips.appendChild(otherBtn); chipEls.other = otherBtn;
     page.appendChild(chips);
     function updateChips() {
-      const rem = {}; let total = 0, profTotal = 0;
+      const rem = {}; let total = 0;
       manifest.words.forEach(w => {
         const c = letterOf(w);
-        if (isProf(w)) profTotal++; else { total++; if (/[A-Z]/.test(c)) rem[c] = (rem[c] || 0) + 1; }
+        if (!isProf(w)) { total++; rem[c] = (rem[c] || 0) + 1; }
       });
       allBtn.textContent = `全部 ${total}`;
       'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(c => { chipEls[c].textContent = `${c}${rem[c] ? ' ' + rem[c] : ''}`; });
-      profBtn.textContent = `✓ 熟练 ${profTotal}`;
+      otherBtn.textContent = `其他${rem['#'] ? ' ' + rem['#'] : ''}`;
+      profBtn.textContent = `✓ 熟练 ${pool.filter(isProf).length}`;
       profBtn.classList.toggle('on', profOnly);
       profBtn.style.display = view === 'list' ? '' : 'none';
     }
 
-    let pool = manifest.words.filter(w => !L || norm(w.title).startsWith(L.toLowerCase())).sort((a, b) => norm(a.title).localeCompare(norm(b.title)));
+    let pool = manifest.words.filter(w => isOther ? isOtherWord(w) : (!L || norm(w.title).startsWith(L.toLowerCase()))).sort((a, b) => norm(a.title).localeCompare(norm(b.title)));
     // 进度续接：每组（全部 / 各字母）各记各的位置，按上次停的那个词(contentId)找回下标
-    const CARD_KEY = L || 'all';
+    const CARD_KEY = isOther ? 'other' : (L || 'all');
     const savedCard = db.cardStates[CARD_KEY] || null;
     let dir = savedCard?.dir === 'cn2en' ? 'cn2en' : 'en2cn'; // en2cn 看英文想中文 / cn2en 看中文想英文
     let idx = 0;
@@ -599,7 +608,7 @@
     else if (savedCard && savedCard.id != null) { const i = pool.findIndex(w => w.contentId === Number(savedCard.id)); idx = i >= 0 ? i : 0; }
     let revealed = false, known = Number(savedCard?.known) || 0, marked = false;
     const persistCard = () => {
-      db.cardStates[CARD_KEY] = { letter: L, dir, id: idx < pool.length ? pool[idx].contentId : null, known, done: idx >= pool.length };
+      db.cardStates[CARD_KEY] = { letter: isOther ? 'other' : L, dir, id: idx < pool.length ? pool[idx].contentId : null, known, done: idx >= pool.length };
       save();
     };
 
@@ -692,7 +701,7 @@
         const at = listItems.indexOf(w);
         if (at >= 0) { listItems.splice(at, 1); if (at < listShown) listShown--; }
         const n = listItems.length;
-        counter.textContent = `${L || '全部'}${profOnly ? ' · 熟练' : ''} · ${n} 词`;
+        counter.textContent = `${SCOPE_NAME}${profOnly ? ' · 熟练' : ''} · ${n} 词`;
         if (!n) { render(); return; }
         if (listSentinel) listSentinel.textContent = listShown >= listItems.length ? `— 已全部显示 ${listItems.length} 词 —` : '';
       });
@@ -752,7 +761,7 @@
       listSentinel = null; listShown = 0;
       listGen++;
       listItems = pool.filter(w => profOnly ? isProf(w) : !isProf(w));
-      const scope = `${L || '全部'}${profOnly ? ' · 熟练' : ''}`;
+      const scope = `${SCOPE_NAME}${profOnly ? ' · 熟练' : ''}`;
       counter.textContent = `${scope} · ${listItems.length} 词`;
       if (!listItems.length) {
         let msg;
