@@ -455,6 +455,7 @@
     letters.forEach(c => {
       const b = button(`ct-letter${c === L ? ' on' : ''}`, `${c}${counts[c] ? ' ' + counts[c] : ''}`, () => ctx.navTo(`#/corpus/table/${c.toLowerCase()}`));
       if (!counts[c]) b.disabled = true;
+      b.addEventListener('click', () => b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }));
       chips.appendChild(b);
     });
     page.appendChild(chips);
@@ -597,11 +598,13 @@
     ALL.forEach(c => {
       const b = button('ct-letter', '', () => toggleSel(c));
       if (!letterTotal[c]) b.disabled = true;
+      b.addEventListener('click', () => b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }));
       chips.appendChild(b); chipEls[c] = b;
     });
     const otherBtn = button('ct-letter', '', () => toggleSel('other'));
     otherBtn.title = '非字母开头的单词（数字、符号等）';
     if (!letterTotal['#']) otherBtn.disabled = true;
+    otherBtn.addEventListener('click', () => otherBtn.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }));
     chips.appendChild(otherBtn); chipEls.other = otherBtn;
     const stickyWrap = mk('div', 'cards-sticky');
     stickyWrap.appendChild(chips);

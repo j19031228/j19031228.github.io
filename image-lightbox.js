@@ -70,8 +70,14 @@
     });
     const endDrag = event => {
       if (!drag) return;
+      const dx = (event.clientX || 0) - drag.x, dy = (event.clientY || 0) - drag.y;
+      const wasMoved = drag.moved;
       drag = null; stage.classList.remove('dragging');
       try { stage.releasePointerCapture(event.pointerId); } catch { /* noop */ }
+      // 未放大时左右滑动可切换上一张/下一张（触屏与鼠标拖动都生效）
+      if (wasMoved && scale <= 1.01 && gallery.length > 1 && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+        showImage(galleryIndex + (dx < 0 ? 1 : -1));
+      }
     };
     stage.addEventListener('pointerup', endDrag);
     stage.addEventListener('pointercancel', endDrag);

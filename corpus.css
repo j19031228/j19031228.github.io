@@ -156,6 +156,16 @@ html[data-theme="dark"] .cl-word{color:#e9ecf4}
 .cl-list{padding-bottom:72px}   /* 给右下角悬浮设置按钮留位置，避免最后一行被挡 */
 .ct-letters{scrollbar-width:none}
 .ct-letters::-webkit-scrollbar{display:none}
+/* 桌面端（有精细指针）显示细滚动条作为可横向滚动的视觉提示 */
+@media(hover:hover) and (pointer:fine){
+  .ct-letters{scrollbar-width:thin;scrollbar-color:rgba(127,127,170,.45) transparent;cursor:grab}
+  .ct-letters::-webkit-scrollbar{display:block;height:5px}
+  .ct-letters::-webkit-scrollbar-thumb{background:rgba(127,127,170,.35);border-radius:3px}
+  .ct-letters::-webkit-scrollbar-track{background:transparent}
+  .question-nav{scrollbar-width:thin;scrollbar-color:rgba(127,127,170,.45) transparent}
+  .question-nav::-webkit-scrollbar{display:block;height:5px}
+  .question-nav::-webkit-scrollbar-thumb{background:rgba(127,127,170,.35);border-radius:3px}
+}
 
 /* ===== 单词卡：顶部栏固定（图钉） ===== */
 .cards-sticky{position:relative}
