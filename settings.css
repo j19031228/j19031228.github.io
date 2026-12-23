@@ -201,3 +201,5 @@ html[data-theme="dark"] .topnav a:hover{background:color-mix(in srgb,var(--brand
 html:not([data-theme="dark"]) .subject-tabs{background:color-mix(in srgb,var(--brand) 6%,#f4f4f7)}
 .subject-tabs button.on{color:var(--brand)}
 html[data-theme="dark"] .subject-tabs button.on{color:#eef1f7}
+
+.settings-color{width:34px;height:30px;padding:0;border:1px solid var(--line, #dcdfe8);border-radius:8px;background:none;cursor:pointer;flex:0 0 auto}

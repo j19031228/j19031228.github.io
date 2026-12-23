@@ -1,7 +1,8 @@
 /* 雅思学习 · 设置（个性化） —— localStorage: ielts.settings */
 (function () {
   const KEY = 'ielts.settings';
-  const DEF = { theme: 'light', star3: 4, star2: 6, fontScale: 'normal', accent: 'indigo', recentMin: 1, recentSort: 'recent', recentCount: 4 };
+  const DEF = { theme: 'light', star3: 4, star2: 6, fontScale: 'normal', accent: 'indigo', iconStyle: 'rounded', iconColor: 'auto', recentMin: 1, recentSort: 'recent', recentCount: 4 };
+  const ICON_COLORS = { indigo: '#7A7BDA', blue: '#4B7BD6', green: '#3F9A6B', amber: '#C5872B', rose: '#C6536B', teal: '#2E8E96' };
   function read() {
     try { return Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || '{}')); }
     catch (e) { return Object.assign({}, DEF); }
@@ -16,7 +17,7 @@
     const accent = read().accent || 'indigo';
     document.documentElement.setAttribute('data-theme', resolvedTheme());
     document.documentElement.setAttribute('data-accent', accent);
-    if (window.__setFavicon) window.__setFavicon(accent);
+    if (window.__setFavicon) window.__setFavicon();
   }
   function corpusSeconds(v) {
     try {
@@ -38,6 +39,14 @@
     star3: () => read().star3, star2: () => read().star2
   };
 
+  function iconColorHex(st) {
+    const ic = (st && st.iconColor) || 'auto';
+    if (ic !== 'auto') {
+      if (ICON_COLORS[ic]) return ICON_COLORS[ic];
+      if (/^#[0-9a-fA-F]{6}$/.test(ic)) return ic;
+    }
+    return ICON_COLORS[(st && st.accent) || 'indigo'] || ICON_COLORS.indigo;
+  }
   function esc(x) { return String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 
   function open() {
@@ -63,6 +72,19 @@
               <div class="settings-seg" data-key="accent">
                 <button type="button" data-v="indigo">靛紫</button><button type="button" data-v="blue">海蓝</button><button type="button" data-v="green">松绿</button><button type="button" data-v="amber">琥珀</button><button type="button" data-v="rose">玫红</button><button type="button" data-v="teal">青绿</button>
               </div>
+            </div>
+            <div class="settings-row">
+              <div><div class="settings-label">网站图标款式</div><div class="settings-hint">浏览器标签页上「雅」字图标的形状</div></div>
+              <div class="settings-seg" data-key="iconStyle">
+                <button type="button" data-v="rounded">圆角方</button><button type="button" data-v="square">直角方</button><button type="button" data-v="circle">圆形</button><button type="button" data-v="outline">描边</button>
+              </div>
+            </div>
+            <div class="settings-row">
+              <div><div class="settings-label">网站图标颜色</div><div class="settings-hint">可单独选色，不必跟随主题色；右侧取色器可自定义任意色</div></div>
+              <div class="settings-seg" data-key="iconColor">
+                <button type="button" data-v="auto">跟随主题</button><button type="button" data-v="indigo">靛紫</button><button type="button" data-v="blue">海蓝</button><button type="button" data-v="green">松绿</button><button type="button" data-v="amber">琥珀</button><button type="button" data-v="rose">玫红</button><button type="button" data-v="teal">青绿</button>
+              </div>
+              <input type="color" class="settings-color" id="settings-iconcolor" aria-label="自定义图标颜色" value="${esc(iconColorHex(s))}">
             </div>
             <div class="settings-row">
               <div><div class="settings-label">阅读字号</div><div class="settings-hint">影响正文与阅读文章</div></div>
@@ -149,6 +171,7 @@
       ov.querySelector('[data-key="seconds"]').value = corpusSeconds();
       ov.querySelector('[data-key="recentMin"]').value = cur.recentMin;
       ov.querySelector('[data-key="recentCount"]').value = cur.recentCount;
+      const icEl = ov.querySelector('#settings-iconcolor'); if (icEl) icEl.value = iconColorHex(cur);
     }
 
     ov.addEventListener('click', e => {
@@ -161,6 +184,8 @@
         else if (key === 'theme') { cur.theme = v; write(cur); applyTheme(); }
         else if (key === 'fontScale') { cur.fontScale = v; write(cur); applyFontScale(); }
         else if (key === 'accent') { cur.accent = v; write(cur); applyTheme(); }
+        else if (key === 'iconStyle') { cur.iconStyle = v; write(cur); if (window.__setFavicon) window.__setFavicon(); }
+        else if (key === 'iconColor') { cur.iconColor = v; write(cur); if (window.__setFavicon) window.__setFavicon(); }
         else if (key === 'recentSort') { cur.recentSort = v; write(cur); }
         else if (key === 'recentMin') { cur.recentMin = v; write(cur); }
         else if (key === 'recentCount') { cur.recentCount = v; write(cur); }
@@ -181,6 +206,8 @@
       }
     });
     ov.addEventListener('change', e => {
+      const cEl = e.target.closest('#settings-iconcolor');
+      if (cEl) { const cur = read(); cur.iconColor = cEl.value; write(cur); if (window.__setFavicon) window.__setFavicon(); refresh(); return; }
       const inp = e.target.closest('.settings-num'); if (!inp) return;
       const key = inp.dataset.key;
       if (key === 'seconds') { corpusSeconds(inp.value); refresh(); return; }

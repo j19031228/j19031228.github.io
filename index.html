@@ -6,14 +6,25 @@
 <title>雅思学习 · 本地镜像</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%237A7BDA'/%3E%3Ctext x='32' y='46' font-size='38' font-family='PingFang SC,Microsoft YaHei,sans-serif' font-weight='700' text-anchor='middle' fill='%23ffffff'%3E%E9%9B%85%3C/text%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%237A7BDA'/%3E%3Ctext x='32' y='46' font-size='38' font-family='PingFang SC,Microsoft YaHei,sans-serif' font-weight='700' text-anchor='middle' fill='%23ffffff'%3E%E9%9B%85%3C/text%3E%3C/svg%3E">
-<script>/* 尽早应用个性化外观（主题/主题色/字号 + 图标配色）：在样式表解析前同步执行，避免加载时闪默认紫色 */
+<script>/* 尽早应用个性化外观（主题/主题色/字号 + 图标款式与颜色）：在样式表解析前同步执行，避免加载时闪默认紫色 */
 (function(){try{
 var COLORS={indigo:'#7A7BDA',blue:'#4B7BD6',green:'#3F9A6B',amber:'#C5872B',rose:'#C6536B',teal:'#2E8E96'};
-window.__setFavicon=function(accent){
+function esc(x){return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function iconSvg(style,color){
+  var head="<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'>";
+  var text="<text x='32' y='46' font-size='38' font-family='PingFang SC,Microsoft YaHei,sans-serif' font-weight='700' text-anchor='middle'";
+  if(style==='outline'){var rx=style==='outline'?14:14;return head+"<rect x='4' y='4' width='56' height='56' rx='14' fill='none' stroke='"+color+"' stroke-width='6'/>"+text+" fill='"+color+"'>\u96c5</text></svg>";}
+  if(style==='circle') return head+"<circle cx='32' cy='32' r='32' fill='"+color+"'/>"+text+" fill='#ffffff'>\u96c5</text></svg>";
+  var rx= style==='square' ? 6 : 14;
+  return head+"<rect width='64' height='64' rx='"+rx+"' fill='"+color+"'/>"+text+" fill='#ffffff'>\u96c5</text></svg>";
+}
+window.__setFavicon=function(){
   try{
-    var c=COLORS[accent]||COLORS.indigo;
-    var svg="<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='"+c+"'/><text x='32' y='46' font-size='38' font-family='PingFang SC,Microsoft YaHei,sans-serif' font-weight='700' text-anchor='middle' fill='#ffffff'>\u96c5</text></svg>";
-    var uri='data:image/svg+xml,'+encodeURIComponent(svg);
+    var s=JSON.parse(localStorage.getItem('ielts.settings')||'{}');
+    var accent=s.accent||'indigo'; var base=COLORS[accent]||COLORS.indigo;
+    var ic=s.iconColor||'auto';
+    var col= (ic!=='auto' && ic) ? (COLORS[ic] || (/^#[0-9a-fA-F]{6}$/.test(ic)?ic:base)) : base;
+    var uri='data:image/svg+xml,'+encodeURIComponent(iconSvg(s.iconStyle||'rounded',col));
     var ls=document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]');
     for(var i=0;i<ls.length;i++) ls[i].href=uri;
   }catch(e){}
@@ -24,7 +35,7 @@ var d=document.documentElement;
 d.setAttribute('data-theme',t==='dark'?'dark':'light');
 d.setAttribute('data-accent',s.accent||'indigo');
 d.setAttribute('data-font',s.fontScale||'normal');
-window.__setFavicon(s.accent||'indigo');
+window.__setFavicon();
 }catch(e){}})();
 </script>
 <link rel="stylesheet" href="style.css?v=31">
@@ -34,7 +45,7 @@ window.__setFavicon(s.accent||'indigo');
 <link rel="stylesheet" href="corpus.css?v=26">
 <link rel="stylesheet" href="image-lightbox.css?v=1">
 <link rel="stylesheet" href="drill.css?v=7">
-<link rel="stylesheet" href="settings.css?v=10">
+<link rel="stylesheet" href="settings.css?v=11">
 </head>
 <body>
 
@@ -53,8 +64,8 @@ window.__setFavicon(s.accent||'indigo');
 <footer class="foot">雅思学习 · 个人学习记录</footer>
 
 <script src="image-lightbox.js?v=2"></script>
-<script>window.APP_VER = 'v35-2026-12-23';</script>
-<script src="settings.js?v=6"></script>
+<script>window.APP_VER = 'v36-2026-12-23';</script>
+<script src="settings.js?v=7"></script>
 <script src="study.js?v=20"></script>
 <script src="site-views.js?v=14"></script>
 <script src="course-player.js?v=19"></script>
