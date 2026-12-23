@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>/* 尽早应用个性化外观：在样式表解析前同步设置主题/主题色/字号，避免加载前半段闪默认紫色 */
+(function(){try{var s=JSON.parse(localStorage.getItem('ielts.settings')||'{}');var t=s.theme||'light';if(t==='auto')t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';var d=document.documentElement;d.setAttribute('data-theme',t==='dark'?'dark':'light');d.setAttribute('data-accent',s.accent||'indigo');d.setAttribute('data-font',s.fontScale||'normal');}catch(e){}})();
+</script>
 <title>雅思学习 · 本地镜像</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%237A7BDA'/%3E%3Ctext x='32' y='46' font-size='38' font-family='PingFang SC,Microsoft YaHei,sans-serif' font-weight='700' text-anchor='middle' fill='%23ffffff'%3E%E9%9B%85%3C/text%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%237A7BDA'/%3E%3Ctext x='32' y='46' font-size='38' font-family='PingFang SC,Microsoft YaHei,sans-serif' font-weight='700' text-anchor='middle' fill='%23ffffff'%3E%E9%9B%85%3C/text%3E%3C/svg%3E">
@@ -32,7 +35,7 @@
 <footer class="foot">雅思学习 · 个人学习记录</footer>
 
 <script src="image-lightbox.js?v=2"></script>
-<script>window.APP_VER = 'v33-2026-12-23';</script>
+<script>window.APP_VER = 'v34-2026-12-23';</script>
 <script src="settings.js?v=5"></script>
 <script src="study.js?v=20"></script>
 <script src="site-views.js?v=14"></script>
