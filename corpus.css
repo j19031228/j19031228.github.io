@@ -117,7 +117,10 @@ html[data-theme="dark"] .card-word,html[data-theme="dark"] .card-answer{color:#e
 /* ===== 单词卡 · 列表模式 + 熟练分类 ===== */
 .card-bar{flex-wrap:wrap}
 .card-bar .ct-count{margin-left:auto}
-.ct-letter.ct-prof.on{background:var(--corpus-success);border-color:var(--corpus-success);color:#fff}
+.card-prof{flex:0 0 auto;padding:7px 12px;border-radius:16px;border:1px solid var(--corpus-line);background:#fff;color:var(--corpus-ink);font-size:13px;cursor:pointer;white-space:nowrap;transition:background .18s,border-color .18s,color .18s}
+.card-prof.on{background:var(--corpus-success);border-color:var(--corpus-success);color:#fff;font-weight:600}
+html[data-theme="dark"] .card-prof{background:#1b1e27;color:#d6dae5}
+html[data-theme="dark"] .card-prof.on{background:var(--corpus-success);border-color:var(--corpus-success);color:#fff}
 .cl-list{display:flex;flex-direction:column;border-top:1px solid var(--corpus-line);margin-top:4px}
 .cl-row{display:flex;align-items:center;gap:12px;padding:13px 4px;border-bottom:1px solid var(--corpus-line);max-height:170px;overflow:hidden;transition:opacity .26s ease,transform .26s ease,max-height .28s ease,padding .28s ease,border-color .28s ease}
 .cl-row.cl-out{opacity:0;transform:translateX(28px);max-height:0;padding-top:0;padding-bottom:0;border-bottom-color:transparent}

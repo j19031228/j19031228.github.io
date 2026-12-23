@@ -575,13 +575,6 @@
       if (!letterTotal[c]) b.disabled = true;
       chips.appendChild(b); chipEls[c] = b;
     });
-    const profBtn = button('ct-letter ct-prof', '', () => {
-      profOnly = !profOnly;
-      try { localStorage.setItem('ui.cardsProfOnly', profOnly ? '1' : '0'); } catch (e) {}
-      render();
-    });
-    profBtn.title = '只看已标记为熟练的单词（可与字母同时生效）';
-    chips.appendChild(profBtn);
     page.appendChild(chips);
     function updateChips() {
       const rem = {}; let total = 0, profTotal = 0;
@@ -644,8 +637,14 @@
       const b = button(d === dir ? 'on' : '', label, () => { dir = d; revealed = false; marked = false; persistCard(); render(); });
       seg.appendChild(b);
     });
+    const profBtn = button('card-prof', '', () => {
+      profOnly = !profOnly;
+      try { localStorage.setItem('ui.cardsProfOnly', profOnly ? '1' : '0'); } catch (e) {}
+      render();
+    });
+    profBtn.title = '只看已标记为熟练的单词（可与字母筛选组合）';
     const counter = mk('span', 'ct-count');
-    bar.append(viewSeg, seg, counter); page.appendChild(bar);
+    bar.append(viewSeg, profBtn, seg, counter); page.appendChild(bar);
 
     const box = mk('div', 'card-box'); page.appendChild(box);
     const actions = mk('div', 'card-actions'); page.appendChild(actions);
