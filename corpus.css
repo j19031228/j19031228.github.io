@@ -68,7 +68,7 @@
 }
 
 /* ===== 字母刷词（表格模式） ===== */
-.ct-letters{display:flex;gap:8px;overflow-x:auto;padding:6px 0 14px;-webkit-overflow-scrolling:touch}
+.ct-letters{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;-webkit-overflow-scrolling:touch}
 .ct-letter{flex:0 0 auto;padding:7px 12px;border-radius:16px;border:1px solid var(--corpus-line);background:#fff;color:var(--corpus-ink);font-size:14px;cursor:pointer;white-space:nowrap}
 .ct-letter.on{background:var(--corpus-brand);border-color:var(--corpus-brand);color:#fff;font-weight:600}
 .ct-letter:disabled{opacity:.35}
@@ -97,7 +97,7 @@ html[data-theme="dark"] .corpus-search-btn{background:rgba(255,255,255,.06)}
 .ct-tip{margin-top:0}
 
 /* ===== 单词卡 ===== */
-.card-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 12px}
+.card-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 8px}
 .card-dir{display:flex;border:1px solid var(--corpus-line);border-radius:18px;overflow:hidden}
 .card-dir button{padding:8px 16px;font-size:13px;background:transparent;color:var(--corpus-muted);border:0;cursor:pointer}
 .card-dir button.on{background:var(--corpus-brand-soft);color:var(--corpus-brand);font-weight:600}
@@ -121,7 +121,7 @@ html[data-theme="dark"] .card-word,html[data-theme="dark"] .card-answer{color:#e
 .card-prof.on{background:var(--corpus-success);border-color:var(--corpus-success);color:#fff;font-weight:600}
 html[data-theme="dark"] .card-prof{background:#1b1e27;color:#d6dae5}
 html[data-theme="dark"] .card-prof.on{background:var(--corpus-success);border-color:var(--corpus-success);color:#fff}
-.cl-list{display:flex;flex-direction:column;border-top:1px solid var(--corpus-line);margin-top:4px}
+.cl-list{display:flex;flex-direction:column;border-top:1px solid var(--corpus-line);margin-top:2px}
 .cl-row{display:flex;align-items:center;gap:10px;height:64px;padding:0;border-bottom:1px solid var(--corpus-line);overflow:hidden;transition:opacity .26s ease,transform .26s ease,height .28s ease,border-color .28s ease}
 .cl-row.cl-out{opacity:0;transform:translateX(28px);height:0;border-bottom-color:transparent}
 /* 行内左右两栏：左英文 / 右中文，内容在各自格子里居中；行高固定 64，字号自适应不换行 */
@@ -130,7 +130,7 @@ html[data-theme="dark"] .card-prof.on{background:var(--corpus-success);border-co
 .cl-side.masked{background:rgba(127,127,170,.10)}
 .cl-side.masked>*{visibility:hidden}
 /* 统一的遮罩占位：固定尺寸、居中，与单词/音标/中文长短无关 */
-.cl-side.masked::before{content:'';position:absolute;left:50%;top:50%;width:58px;height:11px;border-radius:6px;background:var(--corpus-line);transform:translate(-50%,-50%);filter:blur(1.5px);opacity:.95}
+.cl-side.masked::before{content:'';position:absolute;left:50%;top:50%;width:66px;height:16px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(ellipse at center, var(--corpus-line) 0%, var(--corpus-line) 28%, transparent 78%);filter:blur(2px);opacity:.95}
 .cl-en{flex:1 1 0}
 .cl-cn{flex:1 1 0}
 .cl-fit{display:flex;align-items:center;justify-content:center;gap:.34em;max-width:100%;min-width:0;overflow:hidden;white-space:nowrap;font-size:17px;line-height:1.2}
@@ -160,7 +160,7 @@ html[data-theme="dark"] .cl-word{color:#e9ecf4}
 
 /* ===== 单词卡：顶部栏固定（图钉） ===== */
 .cards-sticky{position:relative}
-.cards-sticky.pinned{position:sticky;z-index:45;background:var(--bg);padding:4px 6px 0;margin:0 -6px -10px;border-radius:0 0 14px 14px;box-shadow:0 12px 16px -14px rgba(15,17,25,.55)}
+.cards-sticky.pinned{position:sticky;z-index:45;background:var(--bg);padding:2px 6px 6px;margin:0 -6px -10px;border-radius:0 0 14px 14px;box-shadow:0 12px 16px -14px rgba(15,17,25,.55)}
 .cards-sticky.pinned::after{content:'';position:absolute;left:6px;right:6px;bottom:0;height:1px;background:var(--corpus-line);opacity:.65}
 .card-pin{flex:0 0 auto;width:34px;height:34px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid var(--corpus-line);background:#fff;color:var(--corpus-muted);cursor:pointer;transition:background .18s,color .18s,border-color .18s,transform .18s}
 .card-pin svg{width:17px;height:17px;display:block}
@@ -194,3 +194,14 @@ html[data-theme="dark"] .cm-half.on{background:#9aa2b5;color:#12141b}
 html[data-theme="dark"] .card-phon{background:#1b1e27;border-color:var(--line);color:#d6dae5}
 html[data-theme="dark"] .card-phon.s-both{background:color-mix(in srgb,var(--corpus-brand) 25%,#12141b);color:#d9d6ff}
 html[data-theme="dark"] .card-phon.s-phonetic{background:#9aa2b5;border-color:#9aa2b5;color:#12141b}
+
+/* ===== 单词卡：多行显示按钮 + 两行排布 ===== */
+.card-wrapbtn{flex:0 0 auto;width:34px;height:34px;padding:0;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:50%;border:1px solid var(--corpus-line);background:#fff;color:var(--corpus-muted);cursor:pointer;transition:background .18s,border-color .18s,color .18s,transform .18s}
+.card-wrapbtn .wb{display:block;width:12px;height:2px;border-radius:2px;background:currentColor}
+.card-wrapbtn:active{transform:scale(.94)}
+.card-wrapbtn.on{background:var(--corpus-brand);border-color:var(--corpus-brand);color:#fff}
+html[data-theme="dark"] .card-wrapbtn{background:#1b1e27;border-color:var(--line);color:#9aa2b5}
+html[data-theme="dark"] .card-wrapbtn.on{background:var(--corpus-brand);border-color:var(--corpus-brand);color:#fff}
+.cl-fit.two-line{display:block;white-space:normal;text-align:center;line-height:1.16;max-height:2.4em;overflow:hidden}
+.cl-fit.two-line .cl-word,.cl-fit.two-line .cl-meaning,.cl-fit.two-line .cl-ph{overflow-wrap:anywhere}
+.cl-list[data-wrap="1"] .cl-side{height:52px}

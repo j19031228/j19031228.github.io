@@ -583,6 +583,9 @@
     // 列表左侧显示：word=只英文(默认) / both=英文+音标 / phonetic=只音标
     let phonMode = 'word';
     try { const v = localStorage.getItem('ui.cardsPhon'); if (v === 'word' || v === 'both' || v === 'phonetic') phonMode = v; } catch (e) {}
+    // 多行显示开关（开=一行太挤时改两行；关=始终单行缩小）
+    let wrapMode = false;
+    try { wrapMode = localStorage.getItem('ui.cardsWrap') === '1'; } catch (e) {}
     const isProf = w => !!(db.words[String(w.contentId)] || {}).proficient;
     const letterOf = w => { const ch = String(w.title || '').trim().charAt(0).toUpperCase(); return /[A-Z]/.test(ch) ? ch : '#'; };
 
@@ -801,16 +804,31 @@
     window.addEventListener('resize', applyPin);
     const prevCleanup = cardsCleanup;
     cardsCleanup = () => { if (prevCleanup) prevCleanup(); window.removeEventListener('resize', applyPin); };
+    const wrapBtn = button('card-wrapbtn', '', () => {
+      wrapMode = !wrapMode;
+      try { localStorage.setItem('ui.cardsWrap', wrapMode ? '1' : '0'); } catch (e) {}
+      listWrap.dataset.wrap = wrapMode ? '1' : '0';
+      syncWrapBtn();
+      $$('.cl-row', listWrap).forEach(fitRow);
+    });
+    wrapBtn.innerHTML = '<span class="wb"></span><span class="wb"></span>';
+    function syncWrapBtn() {
+      wrapBtn.classList.toggle('on', wrapMode);
+      wrapBtn.title = wrapMode ? '多行显示：开（点一下恢复单行）' : '多行显示：关（一行放不下会自动缩小；开启后太挤时改两行）';
+      wrapBtn.setAttribute('aria-label', wrapBtn.title);
+      wrapBtn.setAttribute('aria-pressed', wrapMode ? 'true' : 'false');
+    }
     const counter = mk('span', 'ct-count');
-    bar.append(phonBtn, maskCtl, pinBtn, profBtn, seg, counter); stickyWrap.appendChild(bar);
+    bar.append(phonBtn, wrapBtn, maskCtl, pinBtn, profBtn, seg, counter); stickyWrap.appendChild(bar);
     page.insertBefore(viewRow, stickyWrap);
     applyPin();
     syncMaskCtl();
     syncPhonBtn();
+    syncWrapBtn();
 
     const box = mk('div', 'card-box'); page.appendChild(box);
     const actions = mk('div', 'card-actions'); page.appendChild(actions);
-    const listWrap = mk('div', 'cl-list'); listWrap.dataset.phon = phonMode; page.appendChild(listWrap);
+    const listWrap = mk('div', 'cl-list'); listWrap.dataset.phon = phonMode; listWrap.dataset.wrap = wrapMode ? '1' : '0'; page.appendChild(listWrap);
 
     /* ---- 列表模式：熟练标记 ---- */
     let toastEl = null, toastTimer = null;
@@ -876,17 +894,29 @@
       toast(`「${w.title}」已移出熟练`, () => { setProf(w, true); render(); });
     }
 
-    /* 单行自适应：单元格宽度固定，字号从 17 往下降直到一行放得下（避免长词/长音标换行或超出） */
-    const FIT_MAX = 17, FIT_PH_MAX = 14, FIT_MIN = 8.5;
+    /* 自适应：先试一行；一行要缩到 12px 以下才放得下时，若开了「多行显示」就改排两行 */
+    const FIT_MAX = 17, FIT_PH_MAX = 14, FIT_MIN = 8.5, FIT_SINGLE_MIN = 12;
+    const isOver1 = fit => fit.scrollWidth > fit.clientWidth + 0.5;
+    const isOver2 = fit => fit.scrollHeight > fit.clientHeight + 1;
+    function fitOne(fit, baseMax) {
+      fit.classList.remove('two-line');
+      let size = baseMax, guard = 0;
+      fit.style.fontSize = size + 'px';
+      while (isOver1(fit) && size > FIT_SINGLE_MIN && guard++ < 30) { size -= 0.5; fit.style.fontSize = size + 'px'; }
+      if (!isOver1(fit)) return;
+      if (!wrapMode) {
+        while (isOver1(fit) && size > FIT_MIN && guard++ < 40) { size -= 0.5; fit.style.fontSize = size + 'px'; }
+        return;
+      }
+      fit.classList.add('two-line');
+      size = baseMax; guard = 0;
+      fit.style.fontSize = size + 'px';
+      while (isOver2(fit) && size > FIT_MIN && guard++ < 40) { size -= 0.5; fit.style.fontSize = size + 'px'; }
+    }
     function fitSide(side) {
       side.querySelectorAll('.cl-fit').forEach(fit => {
         if (!fit.offsetParent) return;   // 当前模式下隐藏的那行不参与
-        let size = fit.classList.contains('cl-fit-ph') ? FIT_PH_MAX : FIT_MAX;
-        fit.style.fontSize = size + 'px';
-        let guard = 0;
-        while (fit.scrollWidth > fit.clientWidth + 0.5 && size > FIT_MIN && guard++ < 40) {
-          size -= 0.5; fit.style.fontSize = size + 'px';
-        }
+        fitOne(fit, fit.classList.contains('cl-fit-ph') ? FIT_PH_MAX : FIT_MAX);
       });
     }
     function fitRow(row) { row.querySelectorAll('.cl-side').forEach(fitSide); }
