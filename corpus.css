@@ -127,7 +127,7 @@ html[data-theme="dark"] .card-prof.on{background:var(--corpus-success);border-co
 .cl-main{min-width:0;flex:1}
 .cl-head{display:flex;align-items:center;gap:10px;min-width:0}
 .cl-word{font-size:19px;font-weight:700;color:var(--corpus-ink);overflow-wrap:anywhere}
-.cl-head .corpus-word-play{width:36px;height:36px;flex:0 0 36px}
+.cl-row>.corpus-word-play{width:36px;height:36px;flex:0 0 36px;margin-left:0}
 .cl-meaning{margin:3px 0 0;font-size:14px;color:var(--corpus-muted);line-height:1.55}
 .cl-act{flex:0 0 auto;min-height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--corpus-line);background:#fff;color:var(--corpus-success);font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .18s,border-color .18s,transform .18s}
 .cl-act:hover{border-color:var(--corpus-success);background:rgba(40,155,106,.08)}
@@ -141,3 +141,18 @@ html[data-theme="dark"] .cl-act.cl-unmark{color:#8b93a4}
 html[data-theme="dark"] .cl-word{color:#e9ecf4}
 @media(max-width:700px){.cl-word{font-size:17px}.cl-act{padding:0 12px;font-size:12px;min-height:34px}.cl-row{padding:12px 2px}}
 .cl-more{padding:18px 0 28px;text-align:center;font-size:13px;color:var(--corpus-muted);min-height:18px}
+.cl-list{padding-bottom:72px}   /* 给右下角悬浮设置按钮留位置，避免最后一行被挡 */
+.ct-letters{scrollbar-width:none}
+.ct-letters::-webkit-scrollbar{display:none}
+
+/* ===== 单词卡：顶部栏固定（图钉） ===== */
+.cards-sticky{position:relative}
+.cards-sticky.pinned{position:sticky;z-index:45;background:var(--bg);padding:4px 6px 0;margin:0 -6px -10px;border-radius:0 0 14px 14px;box-shadow:0 12px 16px -14px rgba(15,17,25,.55)}
+.cards-sticky.pinned::after{content:'';position:absolute;left:6px;right:6px;bottom:0;height:1px;background:var(--corpus-line);opacity:.65}
+.card-pin{flex:0 0 auto;width:34px;height:34px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid var(--corpus-line);background:#fff;color:var(--corpus-muted);cursor:pointer;transition:background .18s,color .18s,border-color .18s,transform .18s}
+.card-pin svg{width:17px;height:17px;display:block}
+.card-pin:hover{color:var(--corpus-ink)}
+.card-pin:active{transform:scale(.94)}
+.card-pin.on{background:var(--corpus-brand);border-color:var(--corpus-brand);color:#fff}
+html[data-theme="dark"] .card-pin{background:#1b1e27;border-color:var(--line);color:#9aa2b5}
+html[data-theme="dark"] .card-pin.on{background:var(--corpus-brand);border-color:var(--corpus-brand);color:#fff}

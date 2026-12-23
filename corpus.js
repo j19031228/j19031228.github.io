@@ -597,7 +597,9 @@
     otherBtn.title = '非字母开头的单词（数字、符号等）';
     if (!letterTotal['#']) otherBtn.disabled = true;
     chips.appendChild(otherBtn); chipEls.other = otherBtn;
-    page.appendChild(chips);
+    const stickyWrap = mk('div', 'cards-sticky');
+    stickyWrap.appendChild(chips);
+    page.appendChild(stickyWrap);
     function updateChips() {
       allBtn.classList.toggle('on', sel.has('all'));
       ALL.forEach(c => chipEls[c].classList.toggle('on', sel.has(c)));
@@ -693,8 +695,30 @@
       render();
     });
     profBtn.title = '只看已标记为熟练的单词（可与字母筛选组合）';
+    let pinned = false;
+    try { pinned = localStorage.getItem('ui.cardsPin') === '1'; } catch (e) {}
+    const PIN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>';
+    const pinBtn = button('card-pin', '', () => {
+      pinned = !pinned;
+      try { localStorage.setItem('ui.cardsPin', pinned ? '1' : '0'); } catch (e) {}
+      applyPin();
+    });
+    pinBtn.innerHTML = PIN_SVG;
+    pinBtn.setAttribute('aria-label', '固定顶部栏');
+    function applyPin() {
+      stickyWrap.classList.toggle('pinned', pinned);
+      pinBtn.classList.toggle('on', pinned);
+      pinBtn.title = pinned ? '顶部栏已固定（点击取消）' : '固定顶部栏，下滑时字母和切换栏常驻';
+      const tb = document.querySelector('.topbar');
+      stickyWrap.style.top = pinned && tb ? Math.round(tb.getBoundingClientRect().height) + 'px' : '';
+      pinBtn.setAttribute('aria-pressed', pinned ? 'true' : 'false');
+    }
+    window.addEventListener('resize', applyPin);
+    const prevCleanup = cardsCleanup;
+    cardsCleanup = () => { if (prevCleanup) prevCleanup(); window.removeEventListener('resize', applyPin); };
     const counter = mk('span', 'ct-count');
-    bar.append(viewSeg, profBtn, seg, counter); page.appendChild(bar);
+    bar.append(viewSeg, pinBtn, profBtn, seg, counter); stickyWrap.appendChild(bar);
+    applyPin();
 
     const box = mk('div', 'card-box'); page.appendChild(box);
     const actions = mk('div', 'card-actions'); page.appendChild(actions);
@@ -726,7 +750,9 @@
       if (r.top < window.innerHeight + 800) appendListChunk();
     }
     window.addEventListener('scroll', listOnScroll, { passive: true });
+    const prevCleanup2 = cardsCleanup;
     cardsCleanup = () => {
+      if (prevCleanup2) prevCleanup2();
       if (listObserver) { listObserver.disconnect(); listObserver = null; }
       window.removeEventListener('scroll', listOnScroll);
     };
@@ -771,10 +797,10 @@
         a.onended = () => play.classList.remove('playing');
       }, `播放 ${w.title} 的发音`);
       play.appendChild(icon('play'));
-      head.appendChild(play);
       main.appendChild(head);
       main.appendChild(mk('p', 'cl-meaning', meaning(w)));
       row.appendChild(main);
+      row.appendChild(play);
       row.appendChild(profOnly
         ? button('cl-act cl-unmark', '移出', () => unmarkProf(w, row, gen), `把 ${w.title} 移出熟练`)
         : button('cl-act', '✓ 熟练', () => markProf(w, row, gen), `把 ${w.title} 标记为熟练`));
