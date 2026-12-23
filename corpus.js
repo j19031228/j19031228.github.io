@@ -550,11 +550,25 @@
     try { return await buildCardsPage(ctx, letter); } catch (e) { console.error('[cards] render failed', e); return errorView(ctx, e); }
   }
   async function buildCardsPage(ctx, letter) {
+    const ALL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
     const RAW = String(letter || '').toLowerCase();
-    const isOther = RAW === 'other';
-    const L = isOther ? '' : RAW.toUpperCase().replace(/[^A-Z]/g, '');
-    const SCOPE_NAME = isOther ? '其他' : (L || '全部');
-    const isOtherWord = w => !/^[a-zA-Z]/.test(String(w.title || '').trim());
+    // 分类多选（并集）：'all' 表示全部；否则是 字母 / 'other' 的任意组合。按设备记忆
+    let sel;
+    if (RAW === 'other') sel = new Set(['other']);
+    else if (/^[a-z]$/.test(RAW)) sel = new Set([RAW.toUpperCase()]);
+    else {
+      let raw = null;
+      try { raw = JSON.parse(localStorage.getItem('ui.cardsSel') || 'null'); } catch (e) {}
+      sel = new Set(Array.isArray(raw) ? raw.filter(t => t === 'all' || t === 'other' || /^[A-Z]$/.test(t)) : ['all']);
+    }
+    const isAllSel = () => sel.has('all') || sel.size === 0;   // 空集也按全部处理
+    function selKey() { if (isAllSel()) return 'all'; return [...sel].sort().join('+'); }
+    function scopeLabel() {
+      if (isAllSel()) return '全部';
+      const parts = ALL.filter(c => sel.has(c));
+      if (sel.has('other')) parts.push('其他');
+      return parts.join('+') || '全部';
+    }
     const page = mk('div', 'corpus-home wrap card-page');
     const nav = mk('div', 'corpus-navbar');
     nav.appendChild(button('corpus-icon-btn', '', () => ctx.navTo('#/corpus'), '返回词库')); nav.firstChild.appendChild(icon('back'));
@@ -572,48 +586,74 @@
     const chipEls = {}; const letterTotal = {};
     manifest.words.forEach(w => { const c = letterOf(w); letterTotal[c] = (letterTotal[c] || 0) + 1; });
     const chips = mk('div', 'ct-letters');
-    const allBtn = button(`ct-letter${!L && !isOther ? ' on' : ''}`, '', () => ctx.navTo('#/corpus/cards'));
-    allBtn.title = '全部字母'; chips.appendChild(allBtn); chipEls.all = allBtn;
-    'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(c => {
-      const b = button(`ct-letter${c === L ? ' on' : ''}`, '', () => ctx.navTo(`#/corpus/cards/${c.toLowerCase()}`));
+    const allBtn = button('ct-letter', '', () => toggleSel('all'));
+    allBtn.title = '全部（可与其他字母并集；再点一次全部可取消）'; chips.appendChild(allBtn); chipEls.all = allBtn;
+    ALL.forEach(c => {
+      const b = button('ct-letter', '', () => toggleSel(c));
       if (!letterTotal[c]) b.disabled = true;
       chips.appendChild(b); chipEls[c] = b;
     });
-    const otherBtn = button(`ct-letter${isOther ? ' on' : ''}`, '', () => ctx.navTo('#/corpus/cards/other'));
+    const otherBtn = button('ct-letter', '', () => toggleSel('other'));
     otherBtn.title = '非字母开头的单词（数字、符号等）';
     if (!letterTotal['#']) otherBtn.disabled = true;
     chips.appendChild(otherBtn); chipEls.other = otherBtn;
     page.appendChild(chips);
     function updateChips() {
+      allBtn.classList.toggle('on', sel.has('all'));
+      ALL.forEach(c => chipEls[c].classList.toggle('on', sel.has(c)));
+      otherBtn.classList.toggle('on', sel.has('other'));
       const rem = {}; let total = 0;
       manifest.words.forEach(w => {
         const c = letterOf(w);
         if (!isProf(w)) { total++; rem[c] = (rem[c] || 0) + 1; }
       });
       allBtn.textContent = `全部 ${total}`;
-      'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(c => { chipEls[c].textContent = `${c}${rem[c] ? ' ' + rem[c] : ''}`; });
+      ALL.forEach(c => { chipEls[c].textContent = `${c}${rem[c] ? ' ' + rem[c] : ''}`; });
       otherBtn.textContent = `其他${rem['#'] ? ' ' + rem['#'] : ''}`;
       profBtn.textContent = `✓ 熟练 ${pool.filter(isProf).length}`;
       profBtn.classList.toggle('on', profOnly);
       profBtn.style.display = view === 'list' ? '' : 'none';
     }
 
-    let pool = manifest.words.filter(w => isOther ? isOtherWord(w) : (!L || norm(w.title).startsWith(L.toLowerCase()))).sort((a, b) => norm(a.title).localeCompare(norm(b.title)));
-    // 进度续接：每组（全部 / 各字母）各记各的位置，按上次停的那个词(contentId)找回下标
-    const CARD_KEY = isOther ? 'other' : (L || 'all');
-    const savedCard = db.cardStates[CARD_KEY] || null;
-    let dir = savedCard?.dir === 'cn2en' ? 'cn2en' : 'en2cn'; // en2cn 看英文想中文 / cn2en 看中文想英文
-    let idx = 0;
-    if (savedCard && savedCard.done) idx = pool.length;
-    else if (savedCard && savedCard.id != null) { const i = pool.findIndex(w => w.contentId === Number(savedCard.id)); idx = i >= 0 ? i : 0; }
-    let revealed = false, known = Number(savedCard?.known) || 0, marked = false;
+    // 分类多选（并集）切换：全部 = 并集意义上覆盖所有；取消到空集时自动回到全部
+    function toggleSel(token) {
+      if (token === 'all') {
+        if (sel.has('all')) sel.delete('all'); else sel.add('all');   // 再点一次取消；空集仍按全部显示，便于接着单选字母
+      } else {
+        if (sel.has(token)) sel.delete(token); else sel.add(token);
+      }
+      try { localStorage.setItem('ui.cardsSel', JSON.stringify([...sel])); } catch (e) {}
+      rebuildPool();
+      render();
+    }
+
+    // 进度续接：每组（全部 / 各字母 / 组合）各记各的位置，按上次停的那个词(contentId)找回下标
+    let pool = [];
+    let CARD_KEY = 'all';
+    let savedCard = null;
+    let dir = 'en2cn'; // en2cn 看英文想中文 / cn2en 看中文想英文
+    let idx = 0, revealed = false, known = 0, marked = false;
+    let undoStack = [];
+    function rebuildPool() {
+      pool = manifest.words.filter(w => {
+        if (isAllSel()) return true;
+        const c = letterOf(w);
+        return c === '#' ? sel.has('other') : sel.has(c);
+      }).sort((a, b) => norm(a.title).localeCompare(norm(b.title)));
+      CARD_KEY = selKey();
+      savedCard = db.cardStates[CARD_KEY] || null;
+      dir = savedCard?.dir === 'cn2en' ? 'cn2en' : 'en2cn';
+      idx = 0;
+      if (savedCard && savedCard.done) idx = pool.length;
+      else if (savedCard && savedCard.id != null) { const i = pool.findIndex(w => w.contentId === Number(savedCard.id)); idx = i >= 0 ? i : 0; }
+      revealed = false; known = Number(savedCard?.known) || 0; marked = false;
+      undoStack = [];
+    }
     const persistCard = () => {
-      db.cardStates[CARD_KEY] = { letter: isOther ? 'other' : L, dir, id: idx < pool.length ? pool[idx].contentId : null, known, done: idx >= pool.length };
+      db.cardStates[CARD_KEY] = { letter: CARD_KEY, dir, id: idx < pool.length ? pool[idx].contentId : null, known, done: idx >= pool.length };
       save();
     };
-
-    // 上一个：回退一张，并撤销上一次"认识/不认识"记的那条（内存栈，刷新后只回退不撤销）
-    let undoStack = [];
+    rebuildPool();
     function prevCard() {
       if (idx <= 0) return;
       idx--;
@@ -642,9 +682,10 @@
       vBtns[v] = b; viewSeg.appendChild(b);
     });
     const seg = mk('div', 'card-dir');
+    const dirBtns = {};
     [['en2cn', '英 → 中'], ['cn2en', '中 → 英']].forEach(([d, label]) => {
       const b = button(d === dir ? 'on' : '', label, () => { dir = d; revealed = false; marked = false; persistCard(); render(); });
-      seg.appendChild(b);
+      seg.appendChild(b); dirBtns[d] = b;
     });
     const profBtn = button('card-prof', '', () => {
       profOnly = !profOnly;
@@ -701,7 +742,7 @@
         const at = listItems.indexOf(w);
         if (at >= 0) { listItems.splice(at, 1); if (at < listShown) listShown--; }
         const n = listItems.length;
-        counter.textContent = `${SCOPE_NAME}${profOnly ? ' · 熟练' : ''} · ${n} 词`;
+        counter.textContent = `${scopeLabel()}${profOnly ? ' · 熟练' : ''} · ${n} 词`;
         if (!n) { render(); return; }
         if (listSentinel) listSentinel.textContent = listShown >= listItems.length ? `— 已全部显示 ${listItems.length} 词 —` : '';
       });
@@ -761,7 +802,7 @@
       listSentinel = null; listShown = 0;
       listGen++;
       listItems = pool.filter(w => profOnly ? isProf(w) : !isProf(w));
-      const scope = `${SCOPE_NAME}${profOnly ? ' · 熟练' : ''}`;
+      const scope = `${scopeLabel()}${profOnly ? ' · 熟练' : ''}`;
       counter.textContent = `${scope} · ${listItems.length} 词`;
       if (!listItems.length) {
         let msg;
@@ -842,6 +883,7 @@
     function render() {
       vBtns.card.classList.toggle('on', view === 'card');
       vBtns.list.classList.toggle('on', view === 'list');
+      Object.keys(dirBtns).forEach(k => dirBtns[k].classList.toggle('on', k === dir));
       seg.style.display = view === 'card' ? '' : 'none';
       box.style.display = view === 'card' ? '' : 'none';
       actions.style.display = view === 'card' ? '' : 'none';
