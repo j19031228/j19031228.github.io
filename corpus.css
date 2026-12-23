@@ -68,7 +68,9 @@
 }
 
 /* ===== 字母刷词（表格模式） ===== */
-.ct-letters{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;-webkit-overflow-scrolling:touch}
+.ct-letters{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;-webkit-overflow-scrolling:touch;cursor:grab}
+.ct-letters.dragging{cursor:grabbing}
+body.dragging-scroll{user-select:none;-webkit-user-select:none;cursor:grabbing}
 .ct-letter{flex:0 0 auto;padding:7px 12px;border-radius:16px;border:1px solid var(--corpus-line);background:#fff;color:var(--corpus-ink);font-size:14px;cursor:pointer;white-space:nowrap}
 .ct-letter.on{background:var(--corpus-brand);border-color:var(--corpus-brand);color:#fff;font-weight:600}
 .ct-letter:disabled{opacity:.35}

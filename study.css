@@ -53,7 +53,8 @@ body.study-mode>.topbar,body.study-mode>.foot{display:none}
 .review-dot{width:16px;height:16px;border:1px solid #bbb;border-radius:50%;display:block}
 .review-btn.on .review-dot{border:5px solid var(--study-brand)}
 .study-passage-name{font-size:13px;font-weight:600;margin-left:16px;white-space:nowrap}
-.question-nav{display:flex;gap:6px;align-items:center;overflow-x:auto;padding:4px 0}
+.question-nav{display:flex;gap:6px;align-items:center;overflow-x:auto;padding:4px 0;cursor:grab}
+.question-nav.dragging{cursor:grabbing}
 .question-nav button{width:30px;height:30px;flex:0 0 30px;border:1px solid #bbb;border-radius:4px;color:#777;font-size:12px;background:#fff;position:relative}
 .question-nav button:hover{border-color:var(--study-brand);color:var(--study-brand)}
 .question-nav button.answered::after{content:"";position:absolute;inset:0;display:grid;place-items:center;background:var(--study-brand);color:#fff;content:"✓";font-size:15px;border-radius:3px}
