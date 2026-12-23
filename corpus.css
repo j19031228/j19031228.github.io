@@ -119,7 +119,7 @@ html[data-theme="dark"] .card-word,html[data-theme="dark"] .card-answer{color:#e
 .card-bar .ct-count{margin-left:auto}
 .ct-letter.ct-prof.on{background:var(--corpus-success);border-color:var(--corpus-success);color:#fff}
 .cl-list{display:flex;flex-direction:column;border-top:1px solid var(--corpus-line);margin-top:4px}
-.cl-row{display:flex;align-items:center;gap:12px;padding:13px 4px;border-bottom:1px solid var(--corpus-line);max-height:170px;content-visibility:auto;contain-intrinsic-size:auto 64px;overflow:hidden;transition:opacity .26s ease,transform .26s ease,max-height .28s ease,padding .28s ease,border-color .28s ease}
+.cl-row{display:flex;align-items:center;gap:12px;padding:13px 4px;border-bottom:1px solid var(--corpus-line);max-height:170px;overflow:hidden;transition:opacity .26s ease,transform .26s ease,max-height .28s ease,padding .28s ease,border-color .28s ease}
 .cl-row.cl-out{opacity:0;transform:translateX(28px);max-height:0;padding-top:0;padding-bottom:0;border-bottom-color:transparent}
 .cl-main{min-width:0;flex:1}
 .cl-head{display:flex;align-items:center;gap:10px;min-width:0}

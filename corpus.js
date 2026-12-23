@@ -547,6 +547,9 @@
   async function cards(ctx, letter) {
     deactivate(); reload(); setNav(ctx); setTitle('单词卡');
     try { await ensureData(); } catch (e) { return errorView(ctx, e); }
+    try { return await buildCardsPage(ctx, letter); } catch (e) { console.error('[cards] render failed', e); return errorView(ctx, e); }
+  }
+  async function buildCardsPage(ctx, letter) {
     const L = String(letter || '').toUpperCase().replace(/[^A-Z]/g, '');
     const page = mk('div', 'corpus-home wrap card-page');
     const nav = mk('div', 'corpus-navbar');

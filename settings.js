@@ -129,10 +129,11 @@
           </section>
 
         </div>
-        <div class="settings-foot"><span>设置即时生效，保存在本机</span><button type="button" class="settings-btn primary settings-done">完成</button></div>
+        <div class="settings-foot"><span>设置即时生效，保存在本机<span id="settings-ver" style="opacity:.7"></span></span><button type="button" class="settings-btn primary settings-done">完成</button></div>
       </div>`;
     document.body.appendChild(ov);
     document.body.classList.add('settings-open');
+    try { const sv = document.getElementById('settings-ver'); if (sv) sv.textContent = window.APP_VER ? ' · ' + window.APP_VER : ''; } catch (e) {}
 
     function refresh() {
       const cur = read();
