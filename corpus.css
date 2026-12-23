@@ -126,7 +126,6 @@ html[data-theme="dark"] .card-prof.on{background:var(--corpus-success);border-co
 .cl-row.cl-out{opacity:0;transform:translateX(28px);height:0;border-bottom-color:transparent}
 /* 行内左右两栏：左英文 / 右中文，内容在各自格子里居中；行高固定 64，字号自适应不换行 */
 .cl-side{position:relative;display:flex;align-items:center;justify-content:center;flex:1 1 0;min-width:0;height:44px;padding:0 4px;border-radius:10px;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-@media(hover:hover){.cl-side:not(.masked):hover{background:rgba(127,127,170,.09)}}
 .cl-side:not(.masked):active{background:rgba(127,127,170,.12)}
 /* 遮罩 = 整个格子统一淡色填充（无内条、无文字、无过渡残留） */
 .cl-side.masked{background:rgba(127,133,160,.16)}
