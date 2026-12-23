@@ -130,7 +130,7 @@ html[data-theme="dark"] .card-prof.on{background:var(--corpus-success);border-co
 .cl-side.masked{background:rgba(127,127,170,.10)}
 .cl-side.masked>*{visibility:hidden}
 /* 统一的遮罩占位：固定尺寸、居中，与单词/音标/中文长短无关 */
-.cl-side.masked::before{content:'';position:absolute;left:50%;top:50%;width:66px;height:16px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(ellipse at center, var(--corpus-line) 0%, var(--corpus-line) 28%, transparent 78%);filter:blur(2px);opacity:.95}
+.cl-side.masked::before{content:'';position:absolute;left:50%;top:50%;width:64px;height:14px;transform:translate(-50%,-50%);border-radius:6px;background:rgba(127,133,160,.16)}
 .cl-en{flex:1 1 0}
 .cl-cn{flex:1 1 0}
 .cl-fit{display:flex;align-items:center;justify-content:center;gap:.34em;max-width:100%;min-width:0;overflow:hidden;white-space:nowrap;font-size:17px;line-height:1.2}
@@ -202,6 +202,9 @@ html[data-theme="dark"] .card-phon.s-phonetic{background:#9aa2b5;border-color:#9
 .card-wrapbtn.on{background:var(--corpus-brand);border-color:var(--corpus-brand);color:#fff}
 html[data-theme="dark"] .card-wrapbtn{background:#1b1e27;border-color:var(--line);color:#9aa2b5}
 html[data-theme="dark"] .card-wrapbtn.on{background:var(--corpus-brand);border-color:var(--corpus-brand);color:#fff}
-.cl-fit.two-line{display:block;white-space:normal;text-align:center;line-height:1.16;max-height:2.4em;overflow:hidden}
+.cl-fit.two-line{display:block;white-space:normal;text-align:center;line-height:1.16;max-height:none;overflow:visible}
 .cl-fit.two-line .cl-word,.cl-fit.two-line .cl-meaning,.cl-fit.two-line .cl-ph{overflow-wrap:anywhere}
-.cl-list[data-wrap="1"] .cl-side{height:52px}
+/* 多行模式：行高随内容增长，不截断 */
+.cl-list[data-wrap="1"] .cl-row{height:auto;min-height:64px}
+.cl-list[data-wrap="1"] .cl-side{height:auto;min-height:52px;padding-top:6px;padding-bottom:6px}
+html[data-theme="dark"] .cl-side.masked::before{background:rgba(180,188,210,.14)}

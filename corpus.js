@@ -897,7 +897,10 @@
     /* 自适应：先试一行；一行要缩到 12px 以下才放得下时，若开了「多行显示」就改排两行 */
     const FIT_MAX = 17, FIT_PH_MAX = 14, FIT_MIN = 8.5, FIT_SINGLE_MIN = 12;
     const isOver1 = fit => fit.scrollWidth > fit.clientWidth + 0.5;
-    const isOver2 = fit => fit.scrollHeight > fit.clientHeight + 1;
+    const lineCount = fit => {
+      const lh = parseFloat(getComputedStyle(fit).lineHeight) || (parseFloat(fit.style.fontSize) || 14) * 1.16;
+      return fit.scrollHeight / lh;
+    };
     function fitOne(fit, baseMax) {
       fit.classList.remove('two-line');
       let size = baseMax, guard = 0;
@@ -908,10 +911,15 @@
         while (isOver1(fit) && size > FIT_MIN && guard++ < 40) { size -= 0.5; fit.style.fontSize = size + 'px'; }
         return;
       }
+      // 多行模式：先尽量排进两行（字号 17→13 试），实在不行用 12px 允许多行——绝不截断
       fit.classList.add('two-line');
-      size = baseMax; guard = 0;
+      size = baseMax;
       fit.style.fontSize = size + 'px';
-      while (isOver2(fit) && size > FIT_MIN && guard++ < 40) { size -= 0.5; fit.style.fontSize = size + 'px'; }
+      while (size > 13) {
+        if (lineCount(fit) <= 2.05) break;
+        size -= 0.5; fit.style.fontSize = size + 'px';
+      }
+      if (lineCount(fit) > 2.05) fit.style.fontSize = '12px';
     }
     function fitSide(side) {
       side.querySelectorAll('.cl-fit').forEach(fit => {
