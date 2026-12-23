@@ -68,6 +68,10 @@
                 <button type="button" data-v="small">小</button><button type="button" data-v="normal">标准</button><button type="button" data-v="large">大</button>
               </div>
             </div>
+            <div class="settings-row">
+              <div><div class="settings-label">设置按钮位置</div><div class="settings-hint">按住按钮拖到任意位置；每台设备各自记住</div></div>
+              <button type="button" class="settings-btn" id="settings-resetbtn">复位</button>
+            </div>
           </section>
 
           <section class="settings-sec">
@@ -160,6 +164,10 @@
         refresh();
         return;
       }
+      if (e.target.closest('#settings-resetbtn')) {
+        if (window.IELTS_SETTINGS.resetBtnPos) window.IELTS_SETTINGS.resetBtnPos();
+        close(); return;
+      }
       if (e.target.closest('.settings-close') || e.target.closest('.settings-done') || e.target === ov) { close(); return; }
       if (e.target.closest('#settings-clear')) {
         if (!confirm('确定清空本机学习记录？')) return;
@@ -194,14 +202,91 @@
     document.documentElement.setAttribute('data-font', v);
   }
 
+  /* 设置按钮可拖动：位置按设备分别记忆（key 不以 bcz./ielts. 开头，不进云同步） */
+  const POSKEY = 'ui.settingsBtnPos';
+  function clampPos(x, y, b) {
+    const w = b.offsetWidth || 46, h = b.offsetHeight || 46, pad = 6;
+    const maxX = Math.max(pad, window.innerWidth - w - pad);
+    const maxY = Math.max(pad, window.innerHeight - h - pad);
+    return { x: Math.min(Math.max(pad, x), maxX), y: Math.min(Math.max(pad, y), maxY) };
+  }
+  function savedPos() {
+    try {
+      const p = JSON.parse(localStorage.getItem(POSKEY) || 'null');
+      if (p && isFinite(p.x) && isFinite(p.y)) return p;
+    } catch (e) {}
+    return null;
+  }
+  function placeBtn(b, pos) {
+    if (!pos) return;
+    const p = clampPos(pos.x, pos.y, b);
+    b.style.left = p.x + 'px'; b.style.top = p.y + 'px';
+  }
+  /* 未保存位置时的默认落点：手机端 = 右下角悬浮（与旧样式一致）；桌面端返回 null，交给原有顶栏布局 */
+  function defaultPos(b) {
+    if (window.innerWidth <= 600) {
+      return { x: window.innerWidth - (b.offsetWidth || 46) - 14, y: window.innerHeight - (b.offsetHeight || 46) - 20 };
+    }
+    return null;
+  }
+  function resetBtnPos(b) {
+    try { localStorage.removeItem(POSKEY); } catch (e) {}
+    b.style.left = ''; b.style.top = '';
+    const dp = defaultPos(b);
+    if (dp) placeBtn(b, dp);
+  }
+  function makeDraggable(b) {
+    let drag = null, moved = false;
+    b.addEventListener('pointerdown', e => {
+      if (e.button != null && e.button !== 0) return;
+      const r = b.getBoundingClientRect();
+      drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, ox: r.left, oy: r.top };
+      moved = false;
+      try { b.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    b.addEventListener('pointermove', e => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+      if (!moved && Math.sqrt(dx * dx + dy * dy) < 6) return;
+      moved = true;
+      e.preventDefault();
+      placeBtn(b, { x: drag.ox + dx, y: drag.oy + dy });
+    }, { passive: false });
+    const end = e => {
+      if (!drag || e.pointerId !== drag.id) return;
+      drag = null;
+      if (moved) {
+        b.dataset.dragged = '1';
+        const r = b.getBoundingClientRect();
+        try { localStorage.setItem(POSKEY, JSON.stringify({ x: Math.round(r.left), y: Math.round(r.top) })); } catch (err) {}
+        setTimeout(() => { delete b.dataset.dragged; }, 80);
+      }
+    };
+    b.addEventListener('pointerup', end);
+    b.addEventListener('pointercancel', end);
+    b.addEventListener('click', e => {
+      if (b.dataset.dragged) { e.preventDefault(); e.stopPropagation(); return; }
+      open();
+    }, true);
+    window.addEventListener('resize', () => {
+      const sp = savedPos();
+      if (sp) { placeBtn(b, sp); return; }
+      const dp = defaultPos(b);
+      if (dp) placeBtn(b, dp); else { b.style.left = ''; b.style.top = ''; }
+    });
+  }
+
   function init() {
     applyTheme(); applyFontScale();
     const tr = document.querySelector('.topright');
     if (tr && !tr.querySelector('.settings-btn')) {
       const b = document.createElement('button');
-      b.type = 'button'; b.className = 'pill settings-btn'; b.textContent = '设置';
-      b.onclick = open;
+      b.type = 'button'; b.className = 'pill settings-btn dnd'; b.textContent = '设置';
+      b.title = '可拖动';
       tr.appendChild(b);
+      makeDraggable(b);
+      placeBtn(b, savedPos() || defaultPos(b));
+      window.IELTS_SETTINGS.resetBtnPos = () => resetBtnPos(b);
     }
     if (window.matchMedia) {
       try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (read().theme === 'auto') applyTheme(); }); } catch (e) {}

@@ -2,6 +2,8 @@
 
 /* ---------- 设置入口与面板 ---------- */
 .settings-btn{cursor:pointer}
+.settings-btn.dnd{position:fixed;z-index:80;touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab}
+.settings-btn.dnd:active{cursor:grabbing}
 .settings-overlay{position:fixed;inset:0;z-index:200;background:rgba(15,17,25,.55);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;padding:20px}
 .settings-panel{width:min(720px,100%);max-height:min(86vh,760px);display:flex;flex-direction:column;background:#fff;color:#333;border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,.25);overflow:hidden}
 .settings-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid #eee}
