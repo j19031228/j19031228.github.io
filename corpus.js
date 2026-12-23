@@ -580,6 +580,9 @@
     try { view = localStorage.getItem('ui.cardsView') === 'list' ? 'list' : 'card'; } catch (e) {}
     let profOnly = false;
     try { profOnly = localStorage.getItem('ui.cardsProfOnly') === '1'; } catch (e) {}
+    // 列表左侧显示：word=只英文(默认) / both=英文+音标 / phonetic=只音标
+    let phonMode = 'word';
+    try { const v = localStorage.getItem('ui.cardsPhon'); if (v === 'word' || v === 'both' || v === 'phonetic') phonMode = v; } catch (e) {}
     const isProf = w => !!(db.words[String(w.contentId)] || {}).proficient;
     const letterOf = w => { const ch = String(w.title || '').trim().charAt(0).toUpperCase(); return /[A-Z]/.test(ch) ? ch : '#'; };
 
@@ -671,7 +674,9 @@
     }
 
     const bar = mk('div', 'card-bar');
+    const viewRow = mk('div', 'card-view-row');
     const viewSeg = mk('div', 'card-dir card-view-seg');
+    viewRow.appendChild(viewSeg);
     const vBtns = {};
     [['card', '卡片'], ['list', '列表']].forEach(([v, label]) => {
       const b = button(v === view ? 'on' : '', label, () => {
@@ -695,6 +700,29 @@
       render();
     });
     profBtn.title = '只看已标记为熟练的单词（可与字母筛选组合）';
+    /* ---- 音标显示三态按钮：只英文(默认) → 英文+音标 → 只音标 ---- */
+    const PHON_TXT = { word: '只显示英文', both: '英文 + 音标', phonetic: '只显示音标' };
+    const phonBtn = button('card-phon', '', () => setPhon(PHON_ORDER[(PHON_ORDER.indexOf(phonMode) + 1) % PHON_ORDER.length]));
+    const PHON_ORDER = ['word', 'both', 'phonetic'];
+    function syncPhonBtn() {
+      phonBtn.classList.remove('s-word', 's-both', 's-phonetic');
+      phonBtn.classList.add('s-' + phonMode);
+      phonBtn.innerHTML = phonMode === 'both'
+        ? '<span class="ph-a">A</span><span class="ph-b">ə</span>'
+        : phonMode === 'phonetic' ? '<span class="ph-b">ə</span>' : '<span class="ph-a">A</span>';
+      const label = PHON_TXT[phonMode] || '只显示英文';
+      phonBtn.title = '音标显示：' + label + '（点击切换）';
+      phonBtn.setAttribute('aria-label', '音标显示：' + label);
+    }
+    function applyPhon() {
+      listWrap.dataset.phon = phonMode;
+      $$('.cl-row', listWrap).forEach(fitRow);
+    }
+    function setPhon(m) {
+      phonMode = m;
+      try { localStorage.setItem('ui.cardsPhon', m); } catch (e) {}
+      syncPhonBtn(); applyPhon();
+    }
     /* ---- 遮罩（左=英文 / 右=中文）：全局优先，局部可单独覆盖 ---- */
     let maskG = { en: false, cn: false };
     try { const m = JSON.parse(localStorage.getItem('ui.cardsMask') || 'null'); if (m) maskG = { en: !!m.en, cn: !!m.cn }; } catch (e) {}
@@ -774,13 +802,15 @@
     const prevCleanup = cardsCleanup;
     cardsCleanup = () => { if (prevCleanup) prevCleanup(); window.removeEventListener('resize', applyPin); };
     const counter = mk('span', 'ct-count');
-    bar.append(viewSeg, maskCtl, pinBtn, profBtn, seg, counter); stickyWrap.appendChild(bar);
+    bar.append(phonBtn, maskCtl, pinBtn, profBtn, seg, counter); stickyWrap.appendChild(bar);
+    page.insertBefore(viewRow, stickyWrap);
     applyPin();
     syncMaskCtl();
+    syncPhonBtn();
 
     const box = mk('div', 'card-box'); page.appendChild(box);
     const actions = mk('div', 'card-actions'); page.appendChild(actions);
-    const listWrap = mk('div', 'cl-list'); page.appendChild(listWrap);
+    const listWrap = mk('div', 'cl-list'); listWrap.dataset.phon = phonMode; page.appendChild(listWrap);
 
     /* ---- 列表模式：熟练标记 ---- */
     let toastEl = null, toastTimer = null;
@@ -808,11 +838,15 @@
       if (r.top < window.innerHeight + 800) appendListChunk();
     }
     window.addEventListener('scroll', listOnScroll, { passive: true });
+    let fitTimer = null;
+    function onResizeFit() { clearTimeout(fitTimer); fitTimer = setTimeout(() => { $$('.cl-row', listWrap).forEach(fitRow); }, 120); }
+    window.addEventListener('resize', onResizeFit);
     const prevCleanup2 = cardsCleanup;
     cardsCleanup = () => {
       if (prevCleanup2) prevCleanup2();
       if (listObserver) { listObserver.disconnect(); listObserver = null; }
       window.removeEventListener('scroll', listOnScroll);
+      window.removeEventListener('resize', onResizeFit);
     };
 
     function removeRowAnimated(row, after) {
@@ -842,19 +876,37 @@
       toast(`「${w.title}」已移出熟练`, () => { setProf(w, true); render(); });
     }
 
+    /* 单行自适应：单元格宽度固定，字号从 17 往下降直到一行放得下（避免长词/长音标换行或超出） */
+    const FIT_MAX = 17, FIT_PH_MAX = 14, FIT_MIN = 8.5;
+    function fitSide(side) {
+      side.querySelectorAll('.cl-fit').forEach(fit => {
+        if (!fit.offsetParent) return;   // 当前模式下隐藏的那行不参与
+        let size = fit.classList.contains('cl-fit-ph') ? FIT_PH_MAX : FIT_MAX;
+        fit.style.fontSize = size + 'px';
+        let guard = 0;
+        while (fit.scrollWidth > fit.clientWidth + 0.5 && size > FIT_MIN && guard++ < 40) {
+          size -= 0.5; fit.style.fontSize = size + 'px';
+        }
+      });
+    }
+    function fitRow(row) { row.querySelectorAll('.cl-side').forEach(fitSide); }
+
     function buildRow(w, gen) {
       const row = mk('article', 'cl-row');
       row.__w = w;
-      // 左：英文（词 + 音标） 右：中文释义；点任一侧 = 单独切换该侧遮罩
+      // 左：英文（按音标模式显示 词 / 音标 / 两者） 右：中文释义；点任一侧 = 单独切换该侧遮罩
       const en = mk('div', 'cl-side cl-en');
-      const head = mk('div', 'cl-head');
-      head.appendChild(mk('strong', 'cl-word', w.title));
-      if (w.phonetic) head.appendChild(mk('span', 'corpus-phonetic', w.phonetic));
-      en.appendChild(head);
+      const wFit = mk('div', 'cl-fit cl-fit-word');
+      wFit.appendChild(mk('span', 'cl-word', w.title));
+      const pFit = mk('div', 'cl-fit cl-fit-ph');
+      pFit.appendChild(mk('span', 'cl-ph corpus-phonetic', w.phonetic || '—'));
+      en.append(wFit, pFit);
       en.title = '点击遮罩/显示这个单词的英文';
       en.onclick = () => toggleMaskCell(w, 'en');
       const cn = mk('div', 'cl-side cl-cn');
-      cn.appendChild(mk('p', 'cl-meaning', meaning(w)));
+      const cnFit = mk('div', 'cl-fit');
+      cnFit.appendChild(mk('span', 'cl-meaning', meaning(w)));
+      cn.appendChild(cnFit);
       cn.title = '点击遮罩/显示这个单词的中文';
       cn.onclick = () => toggleMaskCell(w, 'cn');
       if (isMasked(w, 'en')) en.classList.add('masked');
@@ -882,9 +934,11 @@
       }
       const end = Math.min(listItems.length, listShown + LIST_CHUNK);
       const frag = document.createDocumentFragment();
-      for (let i = listShown; i < end; i++) frag.appendChild(buildRow(listItems[i], listGen));
+      const newRows = [];
+      for (let i = listShown; i < end; i++) { const r = buildRow(listItems[i], listGen); newRows.push(r); frag.appendChild(r); }
       listShown = end;
       listWrap.insertBefore(frag, listSentinel);
+      newRows.forEach(fitRow);
       listSentinel.textContent = listShown >= listItems.length ? `— 已全部显示 ${listItems.length} 词 —` : '';
       if (listShown >= listItems.length && listObserver) { listObserver.disconnect(); listObserver = null; }
     }
@@ -982,6 +1036,7 @@
       actions.style.display = view === 'card' ? '' : 'none';
       listWrap.style.display = view === 'list' ? '' : 'none';
       maskCtl.style.display = view === 'list' ? '' : 'none';
+      phonBtn.style.display = view === 'list' ? '' : 'none';
       updateChips();
       if (view === 'list') { renderList(); return; }
       renderCard();
