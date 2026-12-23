@@ -695,6 +695,63 @@
       render();
     });
     profBtn.title = '只看已标记为熟练的单词（可与字母筛选组合）';
+    /* ---- 遮罩（左=英文 / 右=中文）：全局优先，局部可单独覆盖 ---- */
+    let maskG = { en: false, cn: false };
+    try { const m = JSON.parse(localStorage.getItem('ui.cardsMask') || 'null'); if (m) maskG = { en: !!m.en, cn: !!m.cn }; } catch (e) {}
+    let maskLocal = {};
+    try { const m = JSON.parse(localStorage.getItem('ui.cardsMaskLocal') || 'null'); if (m && typeof m === 'object') maskLocal = m; } catch (e) {}
+    const saveMaskLocal = () => { try { localStorage.setItem('ui.cardsMaskLocal', JSON.stringify(maskLocal)); } catch (e) {} };
+    function isMasked(w, side) {
+      const o = maskLocal[String(w.contentId)];
+      if (o && typeof o[side] === 'boolean') return o[side];
+      return !!maskG[side];
+    }
+    function applyMasks() {
+      $$('.cl-row', listWrap).forEach(row => {
+        const w = row.__w; if (!w) return;
+        const en = row.querySelector('.cl-en'), cn = row.querySelector('.cl-cn');
+        if (en) en.classList.toggle('masked', isMasked(w, 'en'));
+        if (cn) cn.classList.toggle('masked', isMasked(w, 'cn'));
+      });
+    }
+    function syncMaskCtl() {
+      mEN.classList.toggle('on', !!maskG.en);
+      mCN.classList.toggle('on', !!maskG.cn);
+      mEN.title = maskG.en ? '已遮罩全部英文（点击恢复显示全部）' : '遮罩全部英文';
+      mCN.title = maskG.cn ? '已遮罩全部中文（点击恢复显示全部）' : '遮罩全部中文';
+      mEN.setAttribute('aria-pressed', maskG.en ? 'true' : 'false');
+      mCN.setAttribute('aria-pressed', maskG.cn ? 'true' : 'false');
+    }
+    function setMaskGlobal(side, val) {
+      maskG[side] = !!val;
+      try { localStorage.setItem('ui.cardsMask', JSON.stringify(maskG)); } catch (e) {}
+      // 全体操作优先：清掉这一侧所有局部覆盖
+      Object.keys(maskLocal).forEach(id => {
+        const o = maskLocal[id]; if (o && side in o) { delete o[side]; if (!Object.keys(o).length) delete maskLocal[id]; }
+      });
+      saveMaskLocal();
+      syncMaskCtl();
+      applyMasks();
+    }
+    function toggleMaskCell(w, side) {
+      const id = String(w.contentId);
+      const nv = !isMasked(w, side);
+      if (nv === !!maskG[side]) {
+        if (maskLocal[id]) { delete maskLocal[id][side]; if (!Object.keys(maskLocal[id]).length) delete maskLocal[id]; }
+      } else {
+        maskLocal[id] = maskLocal[id] || {};
+        maskLocal[id][side] = nv;
+      }
+      saveMaskLocal();
+      applyMasks();
+    }
+    const maskCtl = mk('div', 'card-maskctl');
+    const mEN = button('cm-half cm-en', '', () => setMaskGlobal('en', !maskG.en));
+    mEN.appendChild(mk('span', 'cm-ico', 'A'));
+    const mCN = button('cm-half cm-cn', '', () => setMaskGlobal('cn', !maskG.cn));
+    mCN.appendChild(mk('span', 'cm-ico', '中'));
+    maskCtl.append(mEN, mCN);
+
     let pinned = false;
     try { pinned = localStorage.getItem('ui.cardsPin') === '1'; } catch (e) {}
     const PIN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>';
@@ -717,8 +774,9 @@
     const prevCleanup = cardsCleanup;
     cardsCleanup = () => { if (prevCleanup) prevCleanup(); window.removeEventListener('resize', applyPin); };
     const counter = mk('span', 'ct-count');
-    bar.append(viewSeg, pinBtn, profBtn, seg, counter); stickyWrap.appendChild(bar);
+    bar.append(viewSeg, maskCtl, pinBtn, profBtn, seg, counter); stickyWrap.appendChild(bar);
     applyPin();
+    syncMaskCtl();
 
     const box = mk('div', 'card-box'); page.appendChild(box);
     const actions = mk('div', 'card-actions'); page.appendChild(actions);
@@ -786,10 +844,22 @@
 
     function buildRow(w, gen) {
       const row = mk('article', 'cl-row');
-      const main = mk('div', 'cl-main');
+      row.__w = w;
+      // 左：英文（词 + 音标） 右：中文释义；点任一侧 = 单独切换该侧遮罩
+      const en = mk('div', 'cl-side cl-en');
       const head = mk('div', 'cl-head');
       head.appendChild(mk('strong', 'cl-word', w.title));
       if (w.phonetic) head.appendChild(mk('span', 'corpus-phonetic', w.phonetic));
+      en.appendChild(head);
+      en.title = '点击遮罩/显示这个单词的英文';
+      en.onclick = () => toggleMaskCell(w, 'en');
+      const cn = mk('div', 'cl-side cl-cn');
+      cn.appendChild(mk('p', 'cl-meaning', meaning(w)));
+      cn.title = '点击遮罩/显示这个单词的中文';
+      cn.onclick = () => toggleMaskCell(w, 'cn');
+      if (isMasked(w, 'en')) en.classList.add('masked');
+      if (isMasked(w, 'cn')) cn.classList.add('masked');
+      row.append(en, cn);
       const play = button('corpus-word-play cl-play', '', () => {
         $$('.cl-play.playing', listWrap).forEach(x => x.classList.remove('playing'));
         play.classList.add('playing');
@@ -797,9 +867,6 @@
         a.onended = () => play.classList.remove('playing');
       }, `播放 ${w.title} 的发音`);
       play.appendChild(icon('play'));
-      main.appendChild(head);
-      main.appendChild(mk('p', 'cl-meaning', meaning(w)));
-      row.appendChild(main);
       row.appendChild(play);
       row.appendChild(profOnly
         ? button('cl-act cl-unmark', '移出', () => unmarkProf(w, row, gen), `把 ${w.title} 移出熟练`)
@@ -914,6 +981,7 @@
       box.style.display = view === 'card' ? '' : 'none';
       actions.style.display = view === 'card' ? '' : 'none';
       listWrap.style.display = view === 'list' ? '' : 'none';
+      maskCtl.style.display = view === 'list' ? '' : 'none';
       updateChips();
       if (view === 'list') { renderList(); return; }
       renderCard();
