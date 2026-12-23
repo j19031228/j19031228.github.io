@@ -125,9 +125,8 @@ html[data-theme="dark"] .card-prof.on{background:var(--corpus-success);border-co
 .cl-row{display:flex;align-items:center;gap:10px;height:64px;padding:0;border-bottom:1px solid var(--corpus-line);overflow:hidden;transition:opacity .26s ease,transform .26s ease,height .28s ease,border-color .28s ease}
 .cl-row.cl-out{opacity:0;transform:translateX(28px);height:0;border-bottom-color:transparent}
 /* 行内左右两栏：左英文 / 右中文，内容在各自格子里居中；行高固定 64，字号自适应不换行 */
-.cl-side{position:relative;display:flex;align-items:center;justify-content:center;flex:1 1 0;min-width:0;height:44px;padding:0 4px;border-radius:10px;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-/* 遮罩 = 整个格子统一淡色填充（无内条、无文字、无过渡残留） */
-.cl-side.masked{background:rgba(127,133,160,.16)}
+.cl-side{position:relative;display:flex;align-items:center;justify-content:center;flex:1 1 0;min-width:0;height:44px;padding:0 4px;border-radius:10px;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;background:rgba(127,133,160,.10)}
+/* 遮罩只隐藏文字，格子的浅色底常驻不变 → 开关时没有任何底色变化，瞬间生效 */
 .cl-side.masked>*{visibility:hidden}
 .cl-en{flex:1 1 0}
 .cl-cn{flex:1 1 0}
@@ -205,6 +204,6 @@ html[data-theme="dark"] .card-wrapbtn.on{background:var(--corpus-brand);border-c
 /* 多行模式：行高随内容增长，不截断 */
 .cl-list[data-wrap="1"] .cl-row{height:auto;min-height:64px}
 .cl-list[data-wrap="1"] .cl-side{height:auto;min-height:52px;padding-top:6px;padding-bottom:6px}
-html[data-theme="dark"] .cl-side.masked{background:rgba(180,188,210,.14)}
+html[data-theme="dark"] .cl-side{background:rgba(180,188,210,.10)}
 /* 多行模式下遮罩格子保持固定高度，不随隐藏内容变高（不泄露长短） */
 .cl-list[data-wrap="1"] .cl-side.masked{height:52px;min-height:52px}
