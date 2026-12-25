@@ -995,9 +995,9 @@
         b.innerHTML = `<span class="cl-ico">${isOn ? '×' : ico}</span><span class="cl-txt">${isOn ? '移出' : txt}</span>`;
         return b;
       };
-      row.appendChild(tagBtn('cl-focus', '★', '重点', isFocus(w),
+      row.insertBefore(tagBtn('cl-focus', '★', '重点', isFocus(w),
         () => markTag(w, row, gen, 'focus'), () => unmarkTag(w, row, gen, 'focus'),
-        `把 ${w.title} 标记为重点加强`, `把 ${w.title} 移出重点加强`));
+        `把 ${w.title} 标记为重点加强`, `把 ${w.title} 移出重点加强`), row.firstChild);   // 放到单词（英文栏）左侧
       row.appendChild(tagBtn('cl-prof', '✓', '熟练', isProf(w),
         () => markTag(w, row, gen, 'prof'), () => unmarkTag(w, row, gen, 'prof'),
         `把 ${w.title} 标记为熟练`, `把 ${w.title} 移出熟练`));
