@@ -158,6 +158,15 @@ html[data-theme="dark"] .card-focus.on{background:#DE9A23;border-color:#DE9A23;c
 @media(max-width:700px){.cl-toast{font-size:13px;padding:9px 13px;gap:10px;bottom:78px}}
 html[data-theme="dark"] .cl-act{background:#1b1e27;color:#8fe0b6;border-color:var(--line)}
 html[data-theme="dark"] .cl-act.cl-unmark{color:#8b93a4}
+.cl-act.cl-focus.on{background:#DE9A23;border-color:#DE9A23;color:#fff}
+.cl-act.cl-focus.on:hover{background:#DE9A23;border-color:#DE9A23}
+html[data-theme="dark"] .cl-act.cl-focus.on{background:#DE9A23;border-color:#DE9A23;color:#fff}
+.cl-act.cl-focus.on .cl-ico{color:#fff}
+.cl-act.cl-prof.on{background:var(--corpus-success);border-color:var(--corpus-success);color:#fff}
+.cl-act.cl-prof.on:hover{background:var(--corpus-success);border-color:var(--corpus-success)}
+html[data-theme="dark"] .cl-act.cl-prof.on{background:var(--corpus-success);border-color:var(--corpus-success);color:#fff}
+.cl-act.cl-prof.on .cl-ico{color:#fff}
+
 html[data-theme="dark"] .cl-act.cl-focus{color:#F0B24C}
 html[data-theme="dark"] .cl-act.cl-focus:hover{border-color:#DE9A23;background:rgba(222,154,35,.14)}
 html[data-theme="dark"] .cl-act.cl-focus.cl-unmark,html[data-theme="dark"] .cl-act.cl-prof.cl-unmark{color:#8b93a4}

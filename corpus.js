@@ -995,12 +995,16 @@
         b.innerHTML = `<span class="cl-ico">${isOn ? '×' : ico}</span><span class="cl-txt">${isOn ? '移出' : txt}</span>`;
         return b;
       };
-      row.insertBefore(tagBtn('cl-focus', '★', '重点', isFocus(w),
-        () => markTag(w, row, gen, 'focus'), () => unmarkTag(w, row, gen, 'focus'),
-        `把 ${w.title} 标记为重点加强`, `把 ${w.title} 移出重点加强`), row.firstChild);   // 放到单词（英文栏）左侧
-      row.appendChild(tagBtn('cl-prof', '✓', '熟练', isProf(w),
-        () => markTag(w, row, gen, 'prof'), () => unmarkTag(w, row, gen, 'prof'),
-        `把 ${w.title} 标记为熟练`, `把 ${w.title} 移出熟练`));
+      // 重点：符号/颜色恒定橙★，已标记时按钮填色（.on），再点一次取消
+      const focusOn = isFocus(w);
+      const focusEl = button('cl-act cl-focus' + (focusOn ? ' on' : ''), '', focusOn ? () => unmarkTag(w, row, gen, 'focus') : () => markTag(w, row, gen, 'focus'), focusOn ? `把 ${w.title} 移出重点加强` : `把 ${w.title} 标记为重点加强`);
+      focusEl.innerHTML = '<span class="cl-ico">★</span><span class="cl-txt">重点</span>';
+      row.insertBefore(focusEl, row.firstChild);   // 放到单词（英文栏）左侧
+      // 熟练：符号/颜色恒定绿✓，已标记时按钮填色（.on），再点一次取消
+      const profOn = isProf(w);
+      const profEl = button('cl-act cl-prof' + (profOn ? ' on' : ''), '', profOn ? () => unmarkTag(w, row, gen, 'prof') : () => markTag(w, row, gen, 'prof'), profOn ? `把 ${w.title} 移出熟练` : `把 ${w.title} 标记为熟练`);
+      profEl.innerHTML = '<span class="cl-ico">✓</span><span class="cl-txt">熟练</span>';
+      row.appendChild(profEl);
       return row;
     }
     function appendListChunk() {
