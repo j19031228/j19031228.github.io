@@ -627,7 +627,7 @@
       profBtn.textContent = `✓ 熟练 ${pool.filter(isProf).length}`;
       profBtn.classList.toggle('on', profOnly);
       profBtn.style.display = view === 'list' ? '' : 'none';
-      focusBtn.textContent = `★ 重点 ${pool.filter(isFocus).length}`;
+      focusBtn.textContent = `★ 生疏 ${pool.filter(isFocus).length}`;
       focusBtn.classList.toggle('on', focusOnly);
       focusBtn.style.display = view === 'list' ? '' : 'none';
     }
@@ -711,7 +711,7 @@
       try { localStorage.setItem('ui.cardsFocusOnly', focusOnly ? '1' : '0'); } catch (e) {}
       render();
     });
-    focusBtn.title = '只看已标记为重点加强的单词（可与字母筛选组合）';
+    focusBtn.title = '只看已标记为生疏的单词（可与字母筛选组合）';
     const profBtn = button('card-prof', '', () => {
       profOnly = !profOnly;
       try { localStorage.setItem('ui.cardsProfOnly', profOnly ? '1' : '0'); } catch (e) {}
@@ -856,7 +856,7 @@
       document.body.appendChild(toastEl);
       toastTimer = setTimeout(hideToast, 4000);
     }
-    // 标记类别：'prof' 熟练 / 'focus' 重点加强 / null 未标记（互斥，存 db.words[id]，随云同步）
+    // 标记类别：'prof' 熟练 / 'focus' 生疏 / null 未标记（互斥，存 db.words[id]，随云同步）
     function setTag(w, tag) {
       const key = String(w.contentId);
       const old = db.words[key] || { attempts: 0, correct: 0, wrong: 0 };
@@ -868,7 +868,7 @@
     const tagOf = w => isProf(w) ? 'prof' : isFocus(w) ? 'focus' : null;
     function filterSuffix() {
       if (focusOnly && profOnly) return ' · 已标记';
-      if (focusOnly) return ' · 重点加强';
+      if (focusOnly) return ' · 生疏';
       if (profOnly) return ' · 熟练';
       return '';
     }
@@ -914,13 +914,13 @@
     function markTag(w, row, gen, tag) {
       const prev = tagOf(w);
       setTag(w, tag); updateChips();
-      const label = tag === 'focus' ? '重点加强' : '熟练';
+      const label = tag === 'focus' ? '生疏' : '熟练';
       afterRemove(row, w, gen);
       toast(`「${w.title}」已加入${label}`, () => { setTag(w, prev); render(); });
     }
     function unmarkTag(w, row, gen, tag) {
       setTag(w, null); updateChips();
-      const label = tag === 'focus' ? '重点加强' : '熟练';
+      const label = tag === 'focus' ? '生疏' : '熟练';
       afterRemove(row, w, gen);
       toast(`「${w.title}」已移出${label}`, () => { setTag(w, tag); render(); });
     }
@@ -989,16 +989,16 @@
       }, `播放 ${w.title} 的发音`);
       play.appendChild(icon('play'));
       row.appendChild(play);
-      // 左：重点加强（橙）；右：熟练（绿）。手机只显示符号，桌面带文字
+      // 左：生疏（橙）；右：熟练（绿）。手机只显示符号，桌面带文字
       const tagBtn = (cls, ico, txt, isOn, onMark, onUnmark, tipOn, tipOff) => {
         const b = button('cl-act ' + cls + (isOn ? ' cl-unmark' : ''), '', isOn ? onUnmark : onMark, isOn ? tipOff : tipOn);
         b.innerHTML = `<span class="cl-ico">${isOn ? '×' : ico}</span><span class="cl-txt">${isOn ? '移出' : txt}</span>`;
         return b;
       };
-      // 重点：符号/颜色恒定橙★，已标记时按钮填色（.on），再点一次取消
+      // 生疏：符号/颜色恒定橙★，已标记时按钮填色（.on），再点一次取消
       const focusOn = isFocus(w);
-      const focusEl = button('cl-act cl-focus' + (focusOn ? ' on' : ''), '', focusOn ? () => unmarkTag(w, row, gen, 'focus') : () => markTag(w, row, gen, 'focus'), focusOn ? `把 ${w.title} 移出重点加强` : `把 ${w.title} 标记为重点加强`);
-      focusEl.innerHTML = '<span class="cl-ico">★</span><span class="cl-txt">重点</span>';
+      const focusEl = button('cl-act cl-focus' + (focusOn ? ' on' : ''), '', focusOn ? () => unmarkTag(w, row, gen, 'focus') : () => markTag(w, row, gen, 'focus'), focusOn ? `把 ${w.title} 移出生疏` : `把 ${w.title} 标记为生疏`);
+      focusEl.innerHTML = '<span class="cl-ico">★</span><span class="cl-txt">生疏</span>';
       row.insertBefore(focusEl, row.firstChild);   // 放到单词（英文栏）左侧
       // 熟练：符号/颜色恒定绿✓，已标记时按钮填色（.on），再点一次取消
       const profOn = isProf(w);
@@ -1036,9 +1036,9 @@
       if (!listItems.length) {
         let msg;
         if (focusOnly && profOnly) msg = '还没有已标记的单词（在普通列表里点左侧 ★ 或右侧 ✓）。';
-        else if (focusOnly) msg = '还没有标记为重点加强的单词（在普通列表里点左侧 ★）。';
+        else if (focusOnly) msg = '还没有标记为生疏的单词（在普通列表里点左侧 ★）。';
         else if (profOnly) msg = '还没有标记为熟练的单词（在普通列表里点右侧 ✓）。';
-        else if (pool.length) msg = '本组单词都已标记为熟练或重点加强。';
+        else if (pool.length) msg = '本组单词都已标记为熟练或生疏。';
         else msg = '这个字母暂时没有单词。';
         listWrap.appendChild(mk('div', 'corpus-empty', msg));
         return;
