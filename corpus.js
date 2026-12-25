@@ -581,6 +581,8 @@
     try { view = localStorage.getItem('ui.cardsView') === 'list' ? 'list' : 'card'; } catch (e) {}
     let profOnly = false;
     try { profOnly = localStorage.getItem('ui.cardsProfOnly') === '1'; } catch (e) {}
+    let focusOnly = false;
+    try { focusOnly = localStorage.getItem('ui.cardsFocusOnly') === '1'; } catch (e) {}
     // 列表左侧显示：word=只英文(默认) / both=英文+音标 / phonetic=只音标
     let phonMode = 'word';
     try { const v = localStorage.getItem('ui.cardsPhon'); if (v === 'word' || v === 'both' || v === 'phonetic') phonMode = v; } catch (e) {}
@@ -588,6 +590,7 @@
     let wrapMode = false;
     try { wrapMode = localStorage.getItem('ui.cardsWrap') === '1'; } catch (e) {}
     const isProf = w => !!(db.words[String(w.contentId)] || {}).proficient;
+    const isFocus = w => !!(db.words[String(w.contentId)] || {}).focus;
     const letterOf = w => { const ch = String(w.title || '').trim().charAt(0).toUpperCase(); return /[A-Z]/.test(ch) ? ch : '#'; };
 
     const chipEls = {}; const letterTotal = {};
@@ -616,7 +619,7 @@
       const rem = {}; let total = 0;
       manifest.words.forEach(w => {
         const c = letterOf(w);
-        if (!isProf(w)) { total++; rem[c] = (rem[c] || 0) + 1; }
+        if (!isProf(w) && !isFocus(w)) { total++; rem[c] = (rem[c] || 0) + 1; }
       });
       allBtn.textContent = `全部 ${total}`;
       ALL.forEach(c => { chipEls[c].textContent = `${c}${rem[c] ? ' ' + rem[c] : ''}`; });
@@ -624,6 +627,9 @@
       profBtn.textContent = `✓ 熟练 ${pool.filter(isProf).length}`;
       profBtn.classList.toggle('on', profOnly);
       profBtn.style.display = view === 'list' ? '' : 'none';
+      focusBtn.textContent = `★ 重点 ${pool.filter(isFocus).length}`;
+      focusBtn.classList.toggle('on', focusOnly);
+      focusBtn.style.display = view === 'list' ? '' : 'none';
     }
 
     // 分类多选（并集）切换：全部 = 并集意义上覆盖所有；取消到空集时自动回到全部
@@ -700,6 +706,12 @@
       const b = button(d === dir ? 'on' : '', label, () => { dir = d; revealed = false; marked = false; persistCard(); render(); });
       seg.appendChild(b); dirBtns[d] = b;
     });
+    const focusBtn = button('card-focus', '', () => {
+      focusOnly = !focusOnly;
+      try { localStorage.setItem('ui.cardsFocusOnly', focusOnly ? '1' : '0'); } catch (e) {}
+      render();
+    });
+    focusBtn.title = '只看已标记为重点加强的单词（可与字母筛选组合）';
     const profBtn = button('card-prof', '', () => {
       profOnly = !profOnly;
       try { localStorage.setItem('ui.cardsProfOnly', profOnly ? '1' : '0'); } catch (e) {}
@@ -822,7 +834,7 @@
       wrapBtn.setAttribute('aria-pressed', wrapMode ? 'true' : 'false');
     }
     const counter = mk('span', 'ct-count');
-    bar.append(phonBtn, wrapBtn, maskCtl, pinBtn, profBtn, seg, counter); stickyWrap.appendChild(bar);
+    bar.append(phonBtn, wrapBtn, maskCtl, pinBtn, focusBtn, profBtn, seg, counter); stickyWrap.appendChild(bar);
     page.insertBefore(viewRow, stickyWrap);
     applyPin();
     syncMaskCtl();
@@ -844,12 +856,25 @@
       document.body.appendChild(toastEl);
       toastTimer = setTimeout(hideToast, 4000);
     }
-    function setProf(w, on) {
+    // 标记类别：'prof' 熟练 / 'focus' 重点加强 / null 未标记（互斥，存 db.words[id]，随云同步）
+    function setTag(w, tag) {
       const key = String(w.contentId);
       const old = db.words[key] || { attempts: 0, correct: 0, wrong: 0 };
-      if (on) { old.proficient = true; old.profAt = Date.now(); }
-      else { delete old.proficient; delete old.profAt; }
+      if (tag === 'prof') { old.proficient = true; old.profAt = Date.now(); delete old.focus; delete old.focusAt; }
+      else if (tag === 'focus') { old.focus = true; old.focusAt = Date.now(); delete old.proficient; delete old.profAt; }
+      else { delete old.proficient; delete old.profAt; delete old.focus; delete old.focusAt; }
       db.words[key] = old; save();
+    }
+    const tagOf = w => isProf(w) ? 'prof' : isFocus(w) ? 'focus' : null;
+    function filterSuffix() {
+      if (focusOnly && profOnly) return ' · 已标记';
+      if (focusOnly) return ' · 重点加强';
+      if (profOnly) return ' · 熟练';
+      return '';
+    }
+    function passesList(w) {
+      if (focusOnly || profOnly) return (focusOnly && isFocus(w)) || (profOnly && isProf(w));
+      return !isProf(w) && !isFocus(w);
     }
     const LIST_CHUNK = 60;
     let listItems = [], listShown = 0, listObserver = null, listSentinel = null, listGen = 0;
@@ -881,20 +906,23 @@
         const at = listItems.indexOf(w);
         if (at >= 0) { listItems.splice(at, 1); if (at < listShown) listShown--; }
         const n = listItems.length;
-        counter.textContent = `${scopeLabel()}${profOnly ? ' · 熟练' : ''} · ${n} 词`;
+        counter.textContent = `${scopeLabel()}${filterSuffix()} · ${n} 词`;
         if (!n) { render(); return; }
         if (listSentinel) listSentinel.textContent = listShown >= listItems.length ? `— 已全部显示 ${listItems.length} 词 —` : '';
       });
     }
-    function markProf(w, row, gen) {
-      setProf(w, true); updateChips();
+    function markTag(w, row, gen, tag) {
+      const prev = tagOf(w);
+      setTag(w, tag); updateChips();
+      const label = tag === 'focus' ? '重点加强' : '熟练';
       afterRemove(row, w, gen);
-      toast(`「${w.title}」已加入熟练`, () => { setProf(w, false); render(); });
+      toast(`「${w.title}」已加入${label}`, () => { setTag(w, prev); render(); });
     }
-    function unmarkProf(w, row, gen) {
-      setProf(w, false); updateChips();
+    function unmarkTag(w, row, gen, tag) {
+      setTag(w, null); updateChips();
+      const label = tag === 'focus' ? '重点加强' : '熟练';
       afterRemove(row, w, gen);
-      toast(`「${w.title}」已移出熟练`, () => { setProf(w, true); render(); });
+      toast(`「${w.title}」已移出${label}`, () => { setTag(w, tag); render(); });
     }
 
     /* 自适应：先试一行；一行要缩到 12px 以下才放得下时，若开了「多行显示」就改排两行 */
@@ -961,9 +989,18 @@
       }, `播放 ${w.title} 的发音`);
       play.appendChild(icon('play'));
       row.appendChild(play);
-      row.appendChild(profOnly
-        ? button('cl-act cl-unmark', '移出', () => unmarkProf(w, row, gen), `把 ${w.title} 移出熟练`)
-        : button('cl-act', '✓ 熟练', () => markProf(w, row, gen), `把 ${w.title} 标记为熟练`));
+      // 左：重点加强（橙）；右：熟练（绿）。手机只显示符号，桌面带文字
+      const tagBtn = (cls, ico, txt, isOn, onMark, onUnmark, tipOn, tipOff) => {
+        const b = button('cl-act ' + cls + (isOn ? ' cl-unmark' : ''), '', isOn ? onUnmark : onMark, isOn ? tipOff : tipOn);
+        b.innerHTML = `<span class="cl-ico">${isOn ? '×' : ico}</span><span class="cl-txt">${isOn ? '移出' : txt}</span>`;
+        return b;
+      };
+      row.appendChild(tagBtn('cl-focus', '★', '重点', isFocus(w),
+        () => markTag(w, row, gen, 'focus'), () => unmarkTag(w, row, gen, 'focus'),
+        `把 ${w.title} 标记为重点加强`, `把 ${w.title} 移出重点加强`));
+      row.appendChild(tagBtn('cl-prof', '✓', '熟练', isProf(w),
+        () => markTag(w, row, gen, 'prof'), () => unmarkTag(w, row, gen, 'prof'),
+        `把 ${w.title} 标记为熟练`, `把 ${w.title} 移出熟练`));
       return row;
     }
     function appendListChunk() {
@@ -989,13 +1026,15 @@
       listWrap.innerHTML = '';
       listSentinel = null; listShown = 0;
       listGen++;
-      listItems = pool.filter(w => profOnly ? isProf(w) : !isProf(w));
-      const scope = `${scopeLabel()}${profOnly ? ' · 熟练' : ''}`;
+      listItems = pool.filter(passesList);
+      const scope = `${scopeLabel()}${filterSuffix()}`;
       counter.textContent = `${scope} · ${listItems.length} 词`;
       if (!listItems.length) {
         let msg;
-        if (profOnly) msg = '还没有标记为熟练的单词（在普通列表里点右侧 ✓）。';
-        else if (pool.length) msg = '本组单词都已标记为熟练。';
+        if (focusOnly && profOnly) msg = '还没有已标记的单词（在普通列表里点左侧 ★ 或右侧 ✓）。';
+        else if (focusOnly) msg = '还没有标记为重点加强的单词（在普通列表里点左侧 ★）。';
+        else if (profOnly) msg = '还没有标记为熟练的单词（在普通列表里点右侧 ✓）。';
+        else if (pool.length) msg = '本组单词都已标记为熟练或重点加强。';
         else msg = '这个字母暂时没有单词。';
         listWrap.appendChild(mk('div', 'corpus-empty', msg));
         return;
